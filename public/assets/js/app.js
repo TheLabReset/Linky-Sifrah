@@ -59,8 +59,10 @@ function quePerdio(crudo){
 }
 const NO_ENTRA = { tildes:'tildes', 'ñ':'ñ (queda n)', emojis:'emojis', signos:'signos' };
 function avisoLimpieza(k){ const l = [...(limpiezas[k] || [])]; if (!l.length) return ''; const t = l.map(x => NO_ENTRA[x]); return avisoHTML(`En el link no van ${t.length > 1 ? `${t.slice(0,-1).join(', ')} ni ${t.at(-1)}` : t[0]}.`); }
-/* Empezó a escribir algo de la lista y lo dejó a medias: se ofrece, no se cambia. */
-function avisoCasi(k, items){ const v = enLink(F[k].value); if (v.length < 2 || items.some(i => i.valor === v)) return ''; const it = items.find(i => i.valor.startsWith(v) || enLink(i.label).startsWith(v)); return it ? avisoHTML(`«${v}» va tal cual. En tu lista está ${it.label}.`) + `<button type="button" class="link-btn" data-hace="usar-${k}" data-v="${esc(it.valor)}">Usar ${esc(it.valor)}</button>` : ''; }
+/* ¿Una sola letra cambiada, de más o de menos? «ppa» y «ppl» conviven en los anuncios para el mismo formato. */
+function unaLetra(a, b){ if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 3) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i + (a.length >= b.length)) === b.slice(i + (b.length >= a.length)); }
+/* Se parece a algo de la lista, o quedó a medias: se ofrece, no se cambia. */
+function avisoCasi(k, items){ const v = enLink(F[k].value); if (v.length < 2 || items.some(i => i.valor === v)) return ''; const it = items.find(i => i.valor.startsWith(v) || enLink(i.label).startsWith(v)) ?? items.find(i => unaLetra(i.valor, v)); return it ? avisoHTML(`«${v}» va tal cual. «${it.label}» ya está en tu lista.`) + `<button type="button" class="link-btn" data-hace="usar-${k}" data-v="${esc(it.valor)}">Usar ${esc(it.valor)}</button>` : ''; }
 const VACIO = {
   otra:'No tiene letras ni números, así que el link sale sin utm_source y Analytics no sabrá de qué plataforma vino.',
   aud:'No tiene letras ni números, así que la audiencia sale vacía y el link queda con dos guiones seguidos.',
@@ -70,11 +72,12 @@ const avisoVacio = k => F[k].value && !enLink(F[k].value) ? avisoHTML(VACIO[k], 
 
 function avisoPagina(r){
   const s = r.f.url; if (r.ur.vacio) return '';
-  if (r.ur.sinHttp){ const p = parseURL(s); return avisoHTML('La página tiene que empezar con http:// o https://.', 'bloquea') + (p.ok ? boton('https', `Usar https://${s}`) : ''); }
+  const pegado = pegadoRaro(s), out = pegado.map(t => avisoHTML(t));
+  if (r.ur.sinHttp){ const p = parseURL(s); return out.join('') + avisoHTML('La página tiene que empezar con http:// o https://.', 'bloquea') + (p.ok && !pegado.length ? boton('https', `Usar https://${s}`) : ''); }
   if (!r.ur.ok) return avisoHTML('Eso no es una dirección web. Pega el link tal como aparece en el navegador.', 'bloquea');
-  const u = r.ur.url, out = [], host = u.hostname.replace(/^www\./,'');
+  const u = r.ur.url, host = u.hostname.replace(/^www\./,'');
   if (/\s/.test(s)) out.push(avisoHTML('Tiene un espacio adentro. Revisa que lo hayas pegado entero.'));
-  if (host !== 'sifrah.com') out.push(avisoHTML(`Este link es de ${decodeURIComponent(host) || 'otro sitio'}, no de sifrah.com. Si es a propósito, sigue nomás.`));
+  if (host !== 'sifrah.com' && !pegado.length) out.push(avisoHTML(`Este link es de ${decodeURIComponent(host) || 'otro sitio'}, no de sifrah.com. Si es a propósito, sigue nomás.`));
   if (u.username || u.password) out.push(avisoHTML('Lleva un usuario o una clave a la vista. Quien abra el link los va a ver.', 'bloquea'));
   const ks = [...new Set(u.searchParams.keys())], quedan = ks.filter(k => /^utm_/i.test(k) && !UTM_KEYS.includes(k));
   if (ks.some(k => UTM_KEYS.includes(k))) out.push(avisoHTML('Ya traía UTM. En tu link van solo los nuevos.'));
@@ -162,7 +165,7 @@ async function guardar(r){
     ...u, urlCompleta:r.fin, createdAt:new Date().toISOString(), urlStatus:{ status:'checking', message:'Revisando la página…' } };
   state.history.unshift(e); store.set(LS.history, state.history); Borrador.borrar(); revisando.add(e);
   if (!H.filtrados().some(([h]) => h === e)){ H.g = '*'; setRadio('hg','*'); $('#hBuscar').value = ''; } // que se vea lo recién hecho
-  Panel.hecho(await copiar(r.fin)); H.pintar(e);
+  Panel.hecho(await copiar(Panel.texto(r.fin))); H.pintar(e);
   const { kind, label:message, code } = await revisarPagina(e.urlCompleta); revisando.delete(e);
   const status = kind === 'ok' ? 'ok' : code >= 300 && code < 400 ? 'warning' : kind === 'err' || code === 'TIMEOUT' ? 'error' : 'unknown';
   e.urlStatus = { status, code, message }; store.set(LS.history, state.history); H.pintar();
@@ -254,7 +257,7 @@ function init(){
   form.addEventListener('change', e => { if (e.target.name === 'div' && e.target.value !== 'ecom') F.aud.value = ''; if (e.target.name === 'plat' && e.target.value !== OTRA) F.otra.value = ''; if (e.target.type === 'radio') cambio(); });
   $('#fVer').addEventListener('input', cambio);
   form.addEventListener('click', e => { const x = e.target.closest('[data-hace]'); if (x){ HACE[x.dataset.hace](x); cambio(); } });
-  form.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && e.target.tagName === 'INPUT'){ e.preventDefault(); generar(); } });
+  form.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && e.target.tagName === 'INPUT'){ e.preventDefault(); $('#btnGen').click(); } });
   form.addEventListener('submit', e => e.preventDefault());
   $('#btnNueva').addEventListener('click', nuevaPieza);
   document.addEventListener('keydown', atajos);

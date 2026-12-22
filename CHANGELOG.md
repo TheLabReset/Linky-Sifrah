@@ -9,6 +9,8 @@ Interfaz nueva sobre la base común de los tres Linky. Ninguna UTM cambia: 860 l
 - Página, audiencia y formato en un solo campo donde se elige o se escribe. El tema sugiere los usados antes.
 - Avisos debajo de cada campo, en vez de mensajes que desaparecen. Los casos raros se explican y se pueden corregir con un clic.
 - Un link repetido pregunta: copiar el que existe, crear la versión siguiente o guardarlo igual.
+- «Generar y copiar solo los UTM», para «Parámetros de URL» de Meta, y «Solo UTM» en el historial.
+- Avisa si pegaste dos links seguidos, si la página es la de Linky, o si un formato se parece a uno de la lista (ppa y ppl).
 - Historial con cantidades por división, «Usar de base» y búsqueda sin tildes.
 - Funciona completo con teclado y en celular. Nada se pide a otros sitios.
 - Historial, listas y borrador guardados siguen cargando.

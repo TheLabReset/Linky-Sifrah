@@ -54,6 +54,8 @@
       <div class="url" id="url" tabindex="0" role="region" aria-label="Link armado"></div>
       <div class="botones">
         <button class="bs gen" type="button" id="btnGen" title="Ctrl o ⌘ + Enter"></button>
+        <button class="pill-btn press" type="button" id="btnUtm" aria-describedby="dUtm">Generar y copiar solo los UTM</button>
+        <p class="nota" id="dUtm">Para el campo «Parámetros de URL» de Meta.</p>
         <button class="pill-btn press" type="button" id="btnNueva" title="Limpia la pieza y deja división, plataforma, mes y año">Nueva pieza</button>
       </div>
       <p class="nota" id="notaGen" role="status"></p>
@@ -122,6 +124,8 @@
       <tr><th scope="row">Campaña</th><td><code>utm_campaign</code>: <code>sifrah-mes-división</code></td></tr>
       <tr><th scope="row">Contenido</th><td><code>utm_content</code>: <code>sifrah-mes-año-división-objetivo-audiencia-formato-tema-versión</code>. El año va con 2 dígitos; la audiencia, solo en Ecommerce; la versión, solo si la pones.</td></tr>
     </tbody></table>
+    <h4>Dónde se pega en Meta</h4>
+    <p>En Meta hay dos campos distintos. En <b>«URL del sitio web»</b> va el link entero. En <b>«Parámetros de URL»</b> van solo los UTM: usa «Generar y copiar solo los UTM», o «Solo UTM» en el historial. Si pegas ahí el link entero, se pierde la plataforma.</p>
     <h4>Las tres divisiones</h4>
     <p>Cada una tiene un objetivo y una mecánica distinta.</p>
     <table class="apila">

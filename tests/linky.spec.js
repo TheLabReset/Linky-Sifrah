@@ -58,7 +58,7 @@ test('audiencia solo en Ecommerce, tipo de pauta según la división, y nada ocu
 test('Tab y Enter dejan lo escrito; una sugerencia solo entra si se elige', async ({ page }) => {
   await abrir(page); await pieza(page, { aud: 'look', fmt: 'car' });
   expect(await page.evaluate(() => [leer().audiencia, leer().formato])).toEqual(['look', 'car']);
-  await expect(page.locator('#avisoAud')).toContainText('«look» va tal cual. En tu lista está Lookalike (LAL).');
+  await expect(page.locator('#avisoAud')).toContainText('«look» va tal cual. «Lookalike (LAL)» ya está en tu lista.');
   await page.click('#avisoAud .link-btn'); await page.click('#avisoFmt .link-btn');
   expect(await page.evaluate(() => [leer().audiencia, leer().formato])).toEqual(['lal', 'carrusel']);
   await page.fill('#cbFmt-i', ''); await page.locator('#cbFmt-i').pressSequentially('re'); await page.keyboard.press('Enter'); expect(await page.inputValue('#cbFmt-i')).toBe('re');
@@ -187,6 +187,39 @@ test('si el navegador no deja guardar, el link igual sale', async ({ page }) => 
   await page.clock.setFixedTime(RELOJ); await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('lleno'); }; });
   await page.route('https://**', r => r.fulfill({ status: 200, body: 'ok' })); await page.goto('/'); await page.waitForFunction(() => window.linky);
   await pieza(page); await page.click('#btnGen'); await expect(page.locator('#notaGen')).toContainText('no deja guardar el historial'); expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(UNA);
+});
+
+test('solo los UTM: genera el link entero y copia lo que va en «Parámetros de URL» de Meta', async ({ page }) => {
+  await abrir(page); const pega = () => page.evaluate(() => navigator.clipboard.readText()), filas = page.locator('#hBody .fl'), UTM = UNA.split('?')[1];
+  await page.click('#btnUtm'); await expect(page.locator('#notaGen')).toHaveText('Faltan 6 campos.'); await expect(filas).toHaveCount(0);
+  await pieza(page, { url: 'https://sifrah.com/?ref=a#fotos' }); await page.click('#btnUtm');
+  await expect(page.locator('#notaGen')).toContainText('«Parámetros de URL» de Meta'); expect(await pega()).toBe(UTM);
+  await expect(filas.locator('.lnk')).toHaveText(`https://sifrah.com/?ref=a&${UTM}#fotos`); expect((await guardado(page, 'historial'))[0].urlCompleta).toBe(`https://sifrah.com/?ref=a&${UTM}#fotos`);
+  await page.click('[data-act=copy]'); await expect(page.locator('[data-act=copy]')).toHaveText('Copiado'); expect(await pega()).toBe(`https://sifrah.com/?ref=a&${UTM}#fotos`);
+  await page.click('[data-act=utm]'); await expect(page.locator('[data-act=utm]')).toHaveText('Copiado'); expect(await pega()).toBe(UTM);
+  await page.keyboard.press('Control+Shift+C'); await expect(page.locator('#notaGen')).toContainText('último link'); expect(await pega()).toBe(`https://sifrah.com/?ref=a&${UTM}#fotos`);
+});
+test('solo los UTM también en el aviso de repetido, y Enter vuelve a copiar el link entero', async ({ page }) => {
+  await abrir(page); const pega = () => page.evaluate(() => navigator.clipboard.readText()), UTM = UNA.split('?')[1]; await pieza(page); await page.click('#btnGen'); await expect(page.locator('#notaGen')).toContainText('guardado'); expect(await pega()).toBe(UNA);
+  await page.click('#btnUtm'); await page.click('#dupCopiar'); await expect(page.locator('#dupCopiar')).toHaveText('Copiada'); expect(await pega()).toBe(UTM); await expect(page.locator('#dlgDup')).toBeHidden();
+  await page.click('#btnUtm'); await page.click('#dupNueva'); await expect(page.locator('#hBody .fl')).toHaveCount(2); await expect.poll(pega).toBe(UTM + '-2');
+  await page.fill('#fVer', '3'); await page.keyboard.press('Enter'); await expect(page.locator('#hBody .fl')).toHaveCount(3); await expect.poll(pega).toBe(UNA + '-3');
+});
+test('solo los UTM: en los casos de la referencia sale lo que el link lleva, sin inventar', async ({ page }) => {
+  await abrir(page); const cs = leer('links').filter(c => c.salida.urlFinal && !/#.*utm_/.test(c.salida.urlFinal)); // UTM dentro del ancla: defecto de la base, avisado
+  const mal = await page.evaluate(cs => cs.filter(({ salida: { urlFinal, ...u } }) => soloUtm(urlFinal) !== Object.entries(u).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join('&')).map(c => c.salida.urlFinal), cs);
+  expect(cs.length).toBeGreaterThan(850); expect(mal).toEqual([]); expect(cs.some(c => !c.salida.utm_source)).toBe(true);
+});
+test('página: avisa los errores de pegado sin bloquear', async ({ page }) => {
+  await abrir(page); await pieza(page); const av = page.locator('#avisoUrl');
+  await escribir(page, 'cbUrl', 'https://sifrah.com/ahttps://sifrah.com/b'); await expect(av).toContainText('dos links seguidos'); await expect(page.locator('#btnGen')).toHaveClass(/listo/); expect(await link(page)).toContain('https://sifrah.com/ahttps://sifrah.com/b?utm_source=');
+  await escribir(page, 'cbUrl', 'https://linky-sifrah.netlify.app/'); await expect(av.locator('.aviso')).toHaveCount(1); await expect(av).toContainText('dirección de Linky'); await expect(page.locator('#btnGen')).toHaveClass(/listo/);
+  await escribir(page, 'cbUrl', 'https://sifrah.com/'); await expect(av).toBeEmpty();
+});
+test('ppa: avisa que ppl ya está en la lista, sin bloquear ni reemplazar', async ({ page }) => {
+  await abrir(page); await pieza(page, { fmt: 'ppa' }); expect(await page.inputValue('#cbFmt-i')).toBe('ppa'); expect(await link(page)).toContain('-lal-ppa-aretes'); await expect(page.locator('#btnGen')).toHaveClass(/listo/);
+  await expect(page.locator('#avisoFmt')).toContainText('«ppa» va tal cual. «ppl» ya está en tu lista.'); await page.click('#avisoFmt .link-btn'); expect(await page.inputValue('#cbFmt-i')).toBe('ppl'); await expect(page.locator('#avisoFmt')).toBeEmpty();
+  expect(await page.evaluate(() => [getDefaultConfig().formatos.includes('ppa'), unaLetra('reel', 'real'), unaLetra('video', 'videos'), unaLetra('link', 'imagen'), unaLetra('story', 'story-ad')])).toEqual([false, true, true, false, false]);
 });
 
 /* ---------- lo que se publica ---------- */

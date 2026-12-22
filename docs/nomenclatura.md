@@ -47,6 +47,12 @@ La pantalla avisa y ofrece corregirlos, pero no cambia nada por su cuenta.
 | otra plataforma `---` | el link sale sin `utm_source` |
 | página con `utm_id` u otro `utm_*` | se queda en el link |
 
+## Dónde se pega en Meta
+
+En «URL del sitio web» va el link entero. En «Parámetros de URL» van solo los UTM (`utm_source=…&utm_medium=…&utm_campaign=…&utm_content=…`): es lo que copia «Generar y copiar solo los UTM». Pegar ahí el link entero hace perder la plataforma.
+
+`ppl` es el formato de la lista. En anuncios reales aparece también `ppa` para lo mismo: Linky avisa y no lo cambia.
+
 ## Ejemplo
 
 ```
