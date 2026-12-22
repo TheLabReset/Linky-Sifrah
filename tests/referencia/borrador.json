@@ -1,0 +1,109 @@
+[
+  {
+    "nombre": "personalizado",
+    "guardado": {
+      "url": "https://sifrah.com/products/aro-de-prueba?color=oro",
+      "division": "ecom",
+      "plataforma": "pinterest",
+      "objetivo": "conv",
+      "audiencia": "clientas-vip",
+      "formato": "reel",
+      "tema": "dia-de-la-madre",
+      "mes": "jul",
+      "ano": "2027",
+      "version": "2"
+    },
+    "limpio": {
+      "urlDestino": "custom",
+      "urlCustom": "https://sifrah.com/products/aro-de-prueba?color=oro",
+      "division": "ecom",
+      "plataforma": "custom",
+      "plataformaCustom": "pinterest",
+      "objetivo": "conv",
+      "audiencia": "custom",
+      "audienciaCustom": "clientas-vip",
+      "formato": "reel",
+      "tema": "dia-de-la-madre",
+      "mes": "jul",
+      "ano": "2027",
+      "version": "2"
+    },
+    "salida": {
+      "utm_source": "pinterest",
+      "utm_medium": "social-ads",
+      "utm_campaign": "sifrah-jul-ecom",
+      "utm_content": "sifrah-jul-27-ecom-conv-clientas-vip-reel-dia-de-la-madre-2",
+      "urlFinal": "https://sifrah.com/products/aro-de-prueba?color=oro&utm_source=pinterest&utm_medium=social-ads&utm_campaign=sifrah-jul-ecom&utm_content=sifrah-jul-27-ecom-conv-clientas-vip-reel-dia-de-la-madre-2"
+    }
+  },
+  {
+    "nombre": "deCatalogo",
+    "guardado": {
+      "url": "https://sifrah.com/",
+      "division": "retail",
+      "plataforma": "tiktok",
+      "objetivo": "traf",
+      "audiencia": "",
+      "formato": "video",
+      "tema": "aretes-luna",
+      "mes": "dic",
+      "ano": "2025",
+      "version": ""
+    },
+    "limpio": {
+      "urlDestino": "https://sifrah.com/",
+      "urlCustom": "",
+      "division": "retail",
+      "plataforma": "tiktok",
+      "plataformaCustom": "",
+      "objetivo": "traf",
+      "audiencia": "",
+      "audienciaCustom": "",
+      "formato": "video",
+      "tema": "aretes-luna",
+      "mes": "dic",
+      "ano": "2025",
+      "version": ""
+    },
+    "salida": {
+      "utm_source": "tiktok",
+      "utm_medium": "social-media",
+      "utm_campaign": "sifrah-dic-retail",
+      "utm_content": "sifrah-dic-25-retail-traf-video-aretes-luna",
+      "urlFinal": "https://sifrah.com/?utm_source=tiktok&utm_medium=social-media&utm_campaign=sifrah-dic-retail&utm_content=sifrah-dic-25-retail-traf-video-aretes-luna"
+    }
+  },
+  {
+    "nombre": "aMedias",
+    "guardado": {
+      "url": "",
+      "division": "",
+      "plataforma": "",
+      "objetivo": "",
+      "audiencia": "",
+      "formato": "story",
+      "tema": "pulseras-",
+      "mes": "may",
+      "ano": "2026",
+      "version": ""
+    },
+    "limpio": {
+      "urlDestino": "",
+      "urlCustom": "",
+      "division": "",
+      "plataforma": "",
+      "plataformaCustom": "",
+      "objetivo": "",
+      "audiencia": "",
+      "audienciaCustom": "",
+      "formato": "story",
+      "tema": "pulseras-",
+      "mes": "may",
+      "ano": "2026",
+      "version": ""
+    },
+    "salida": {
+      "error": "Selecciona una URL de destino"
+    }
+  }
+]

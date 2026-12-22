@@ -1,0 +1,101 @@
+{
+  "urls": [
+    {
+      "id": "url_1",
+      "label": "Home",
+      "url": "https://sifrah.com/",
+      "isCore": true
+    },
+    {
+      "id": "url_2",
+      "label": "Nuestras tiendas",
+      "url": "https://sifrah.com/pages/nuestras-tiendas",
+      "isCore": true
+    },
+    {
+      "id": "url_3",
+      "label": "Nueva colección",
+      "url": "https://sifrah.com/collections/nueva-coleccion",
+      "isCore": true
+    },
+    {
+      "id": "url_4",
+      "label": "Bisutería",
+      "url": "https://sifrah.com/collections/bisuteria",
+      "isCore": true
+    },
+    {
+      "id": "url_5",
+      "label": "Bolsos y carteras",
+      "url": "https://sifrah.com/collections/bolsos-y-carteras-para-mujer",
+      "isCore": true
+    },
+    {
+      "id": "url_6",
+      "label": "Accesorios de cabello",
+      "url": "https://sifrah.com/collections/accesorios-de-cabello",
+      "isCore": true
+    },
+    {
+      "id": "url_7",
+      "label": "Ofertas Sifrah",
+      "url": "https://sifrah.com/collections/ofertas-sifrah",
+      "isCore": true
+    },
+    {
+      "id": "url_mp5na280002k",
+      "label": "Aretes de prueba",
+      "url": "https://sifrah.com/collections/aretes-de-prueba?orden=nuevo",
+      "isCore": false
+    }
+  ],
+  "audiencias": [
+    {
+      "id": "aud_1",
+      "label": "Lookalike (LAL)",
+      "value": "lal",
+      "isCore": true
+    },
+    {
+      "id": "aud_2",
+      "label": "Base de datos (BBDD)",
+      "value": "bbdd",
+      "isCore": true
+    },
+    {
+      "id": "aud_3",
+      "label": "Advantage+",
+      "value": "advantage",
+      "isCore": true
+    },
+    {
+      "id": "aud_4",
+      "label": "Intereses",
+      "value": "intereses",
+      "isCore": true
+    },
+    {
+      "id": "aud_5",
+      "label": "Remarketing (RMKT)",
+      "value": "rmkt",
+      "isCore": true
+    },
+    {
+      "id": "aud_mp5na280x5b6",
+      "label": "Performance Max",
+      "value": "p-max-peru",
+      "isCore": false
+    }
+  ],
+  "formatos": [
+    "carrusel",
+    "video",
+    "reel",
+    "estatico",
+    "collection",
+    "link",
+    "story",
+    "imagen",
+    "video-vertical"
+  ]
+}

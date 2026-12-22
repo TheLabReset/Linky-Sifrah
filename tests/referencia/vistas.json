@@ -1,0 +1,165 @@
+{
+  "historial": {
+    "contadores": {
+      "total": "8",
+      "branding": "2",
+      "retail": "2",
+      "ecom": "4"
+    },
+    "filas": [
+      {
+        "campana": "sifrah-may-ecom",
+        "estado": "Verificando...",
+        "fecha": "14/5/2026, 10:20:00 a. m.",
+        "url": "https://sifrah.com/?utm_source=google&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-bbdd-imagen-ultima-pieza"
+      },
+      {
+        "campana": "sifrah-may-ecom",
+        "estado": "OK 200",
+        "fecha": "10/5/2026, 11:59:59 p. m.",
+        "url": "https://sifrah.com/collections/ofertas-sifrah?utm_source=pinterest&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-clientas-vip-collection-dia-de-la-madre"
+      },
+      {
+        "campana": "sifrah-may-ecom",
+        "estado": "Redirect",
+        "fecha": "4/5/2026, 11:01:00 a. m.",
+        "url": "https://sifrah.com/collections/nueva-coleccion?utm_source=facebook&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-rmkt-carrusel-aretes-luna-2"
+      },
+      {
+        "campana": "sifrah-may-ecom",
+        "estado": "CORS",
+        "fecha": "4/5/2026, 11:00:00 a. m.",
+        "url": "https://sifrah.com/collections/nueva-coleccion?utm_source=facebook&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-lal-carrusel-aretes-luna-1"
+      },
+      {
+        "campana": "sifrah-may-retail",
+        "estado": "Error",
+        "fecha": "30/4/2026, 8:15:09 p. m.",
+        "url": "https://sifrah.com/collections/no-existe?color=rojo&talla=%22m%22&utm_source=facebook&utm_medium=social-media&utm_campaign=sifrah-may-retail&utm_content=sifrah-may-26-retail-alc-carrusel-coleccion-inventada#fotos"
+      },
+      {
+        "campana": "sifrah-abr-retail",
+        "estado": "OK 200",
+        "fecha": "15/4/2026, 4:40:00 p. m.",
+        "url": "https://sifrah.com/pages/nuestras-tiendas?utm_source=tiktok&utm_medium=social-media&utm_campaign=sifrah-abr-retail&utm_content=sifrah-abr-26-retail-traf-estatico-30-off-ficticio"
+      },
+      {
+        "campana": "sifrah-abr-branding",
+        "estado": "OK 200",
+        "fecha": "2/4/2026, 9:12:30 a. m.",
+        "url": "https://sifrah.com/?utm_source=youtube&utm_medium=social-media&utm_campaign=sifrah-abr-branding&utm_content=sifrah-abr-26-branding-rpr-video-lanzamiento-de-prueba-2"
+      },
+      {
+        "campana": "sifrah-abr-branding",
+        "estado": "OK 200",
+        "fecha": "2/4/2026, 9:05:00 a. m.",
+        "url": "https://sifrah.com/?utm_source=facebook&utm_medium=social-media&utm_campaign=sifrah-abr-branding&utm_content=sifrah-abr-26-branding-alc-video-lanzamiento-de-prueba"
+      }
+    ],
+    "vacio": null
+  },
+  "estados": {
+    "300": {
+      "status": "warning",
+      "code": 300,
+      "message": "Redirect detectado"
+    },
+    "404": {
+      "status": "error",
+      "code": 404,
+      "message": "Error HTTP 404"
+    },
+    "colgada": {
+      "status": "error",
+      "code": "TIMEOUT",
+      "message": "Timeout (>8s)"
+    },
+    "opaca": {
+      "status": "ok",
+      "code": 200,
+      "message": "URL accesible"
+    },
+    "sinRed": {
+      "status": "unknown",
+      "code": "CORS",
+      "message": "No verificable (CORS)"
+    },
+    "ok": {
+      "status": "ok",
+      "code": 200,
+      "message": "URL accesible"
+    }
+  },
+  "filtros": {
+    "branding": [
+      "https://sifrah.com/?utm_source=youtube&utm_medium=social-media&utm_campaign=sifrah-abr-branding&utm_content=sifrah-abr-26-branding-rpr-video-lanzamiento-de-prueba-2",
+      "https://sifrah.com/?utm_source=facebook&utm_medium=social-media&utm_campaign=sifrah-abr-branding&utm_content=sifrah-abr-26-branding-alc-video-lanzamiento-de-prueba"
+    ],
+    "retail": [
+      "https://sifrah.com/collections/no-existe?color=rojo&talla=%22m%22&utm_source=facebook&utm_medium=social-media&utm_campaign=sifrah-may-retail&utm_content=sifrah-may-26-retail-alc-carrusel-coleccion-inventada#fotos",
+      "https://sifrah.com/pages/nuestras-tiendas?utm_source=tiktok&utm_medium=social-media&utm_campaign=sifrah-abr-retail&utm_content=sifrah-abr-26-retail-traf-estatico-30-off-ficticio"
+    ],
+    "ecom": [
+      "https://sifrah.com/?utm_source=google&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-bbdd-imagen-ultima-pieza",
+      "https://sifrah.com/collections/ofertas-sifrah?utm_source=pinterest&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-clientas-vip-collection-dia-de-la-madre",
+      "https://sifrah.com/collections/nueva-coleccion?utm_source=facebook&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-rmkt-carrusel-aretes-luna-2",
+      "https://sifrah.com/collections/nueva-coleccion?utm_source=facebook&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-lal-carrusel-aretes-luna-1"
+    ],
+    "all": [
+      "https://sifrah.com/?utm_source=google&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-bbdd-imagen-ultima-pieza",
+      "https://sifrah.com/collections/ofertas-sifrah?utm_source=pinterest&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-clientas-vip-collection-dia-de-la-madre",
+      "https://sifrah.com/collections/nueva-coleccion?utm_source=facebook&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-rmkt-carrusel-aretes-luna-2",
+      "https://sifrah.com/collections/nueva-coleccion?utm_source=facebook&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-lal-carrusel-aretes-luna-1",
+      "https://sifrah.com/collections/no-existe?color=rojo&talla=%22m%22&utm_source=facebook&utm_medium=social-media&utm_campaign=sifrah-may-retail&utm_content=sifrah-may-26-retail-alc-carrusel-coleccion-inventada#fotos",
+      "https://sifrah.com/pages/nuestras-tiendas?utm_source=tiktok&utm_medium=social-media&utm_campaign=sifrah-abr-retail&utm_content=sifrah-abr-26-retail-traf-estatico-30-off-ficticio",
+      "https://sifrah.com/?utm_source=youtube&utm_medium=social-media&utm_campaign=sifrah-abr-branding&utm_content=sifrah-abr-26-branding-rpr-video-lanzamiento-de-prueba-2",
+      "https://sifrah.com/?utm_source=facebook&utm_medium=social-media&utm_campaign=sifrah-abr-branding&utm_content=sifrah-abr-26-branding-alc-video-lanzamiento-de-prueba"
+    ]
+  },
+  "busquedas": {
+    "lanzamiento": [
+      "https://sifrah.com/?utm_source=youtube&utm_medium=social-media&utm_campaign=sifrah-abr-branding&utm_content=sifrah-abr-26-branding-rpr-video-lanzamiento-de-prueba-2",
+      "https://sifrah.com/?utm_source=facebook&utm_medium=social-media&utm_campaign=sifrah-abr-branding&utm_content=sifrah-abr-26-branding-alc-video-lanzamiento-de-prueba"
+    ],
+    "LUNA": [
+      "https://sifrah.com/collections/nueva-coleccion?utm_source=facebook&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-rmkt-carrusel-aretes-luna-2",
+      "https://sifrah.com/collections/nueva-coleccion?utm_source=facebook&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-lal-carrusel-aretes-luna-1"
+    ],
+    "  luna  ": [
+      "https://sifrah.com/collections/nueva-coleccion?utm_source=facebook&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-rmkt-carrusel-aretes-luna-2",
+      "https://sifrah.com/collections/nueva-coleccion?utm_source=facebook&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-lal-carrusel-aretes-luna-1"
+    ],
+    "rmkt": [
+      "https://sifrah.com/collections/nueva-coleccion?utm_source=facebook&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-rmkt-carrusel-aretes-luna-2"
+    ],
+    "conv": [
+      "https://sifrah.com/?utm_source=google&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-bbdd-imagen-ultima-pieza",
+      "https://sifrah.com/collections/ofertas-sifrah?utm_source=pinterest&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-clientas-vip-collection-dia-de-la-madre",
+      "https://sifrah.com/collections/nueva-coleccion?utm_source=facebook&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-rmkt-carrusel-aretes-luna-2",
+      "https://sifrah.com/collections/nueva-coleccion?utm_source=facebook&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-lal-carrusel-aretes-luna-1"
+    ],
+    "pinterest": [
+      "https://sifrah.com/collections/ofertas-sifrah?utm_source=pinterest&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-clientas-vip-collection-dia-de-la-madre"
+    ],
+    "día": [],
+    "dia": [
+      "https://sifrah.com/collections/ofertas-sifrah?utm_source=pinterest&utm_medium=social-ads&utm_campaign=sifrah-may-ecom&utm_content=sifrah-may-26-ecom-conv-clientas-vip-collection-dia-de-la-madre",
+      "https://sifrah.com/collections/no-existe?color=rojo&talla=%22m%22&utm_source=facebook&utm_medium=social-media&utm_campaign=sifrah-may-retail&utm_content=sifrah-may-26-retail-alc-carrusel-coleccion-inventada#fotos",
+      "https://sifrah.com/pages/nuestras-tiendas?utm_source=tiktok&utm_medium=social-media&utm_campaign=sifrah-abr-retail&utm_content=sifrah-abr-26-retail-traf-estatico-30-off-ficticio",
+      "https://sifrah.com/?utm_source=youtube&utm_medium=social-media&utm_campaign=sifrah-abr-branding&utm_content=sifrah-abr-26-branding-rpr-video-lanzamiento-de-prueba-2",
+      "https://sifrah.com/?utm_source=facebook&utm_medium=social-media&utm_campaign=sifrah-abr-branding&utm_content=sifrah-abr-26-branding-alc-video-lanzamiento-de-prueba"
+    ],
+    "no-existe": [
+      "https://sifrah.com/collections/no-existe?color=rojo&talla=%22m%22&utm_source=facebook&utm_medium=social-media&utm_campaign=sifrah-may-retail&utm_content=sifrah-may-26-retail-alc-carrusel-coleccion-inventada#fotos"
+    ],
+    "tiktok": [
+      "https://sifrah.com/pages/nuestras-tiendas?utm_source=tiktok&utm_medium=social-media&utm_campaign=sifrah-abr-retail&utm_content=sifrah-abr-26-retail-traf-estatico-30-off-ficticio"
+    ],
+    "alcance": [],
+    "zzz": [],
+    "ecom + video": {
+      "filas": [],
+      "vacio": "Sin coincidencias"
+    }
+  }
+}
