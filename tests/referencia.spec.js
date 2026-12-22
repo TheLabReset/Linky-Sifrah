@@ -43,6 +43,7 @@ const generarYLeer = () => {
 const pega = casos.filter(c => c.entrada.modo === 'pegar'), teclea = casos.filter(c => c.entrada.modo === 'teclear');
 
 test(`pantalla: ${pega.length} casos llenando el formulario`, async ({ page }) => {
+  test.setTimeout(300_000); // con la máquina cargada, 852 casos pasan de un minuto
   await abrir(page, { guardado: { [CLAVES.config]: leer('config') } }); const mal = [];
   for (const c of pega) { await page.evaluate(enPagina, { e: c.entrada }); const sale = await page.evaluate(generarYLeer); try { expect(sale).toEqual(esperado(c)); } catch { mal.push({ entrada: c.entrada, sale, debe: esperado(c) }); } }
   expect(mal).toEqual([]);
