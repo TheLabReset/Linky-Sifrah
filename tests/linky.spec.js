@@ -206,9 +206,9 @@ test('solo los UTM también en el aviso de repetido, y Enter vuelve a copiar el 
   await page.fill('#fVer', '3'); await page.keyboard.press('Enter'); await expect(page.locator('#hBody .fl')).toHaveCount(3); await expect.poll(pega).toBe(UNA + '-3');
 });
 test('solo los UTM: en los casos de la referencia sale lo que el link lleva, sin inventar', async ({ page }) => {
-  await abrir(page); const cs = leer('links').filter(c => c.salida.urlFinal && !/#.*utm_/.test(c.salida.urlFinal)); // UTM dentro del ancla: defecto de la base, avisado
+  await abrir(page); const cs = leer('links').filter(c => c.salida.urlFinal);
   const mal = await page.evaluate(cs => cs.filter(({ salida: { urlFinal, ...u } }) => soloUtm(urlFinal) !== Object.entries(u).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join('&')).map(c => c.salida.urlFinal), cs);
-  expect(cs.length).toBeGreaterThan(850); expect(mal).toEqual([]); expect(cs.some(c => !c.salida.utm_source)).toBe(true);
+  expect(cs.length).toBe(860); expect(mal).toEqual([]); expect(cs.some(c => !c.salida.utm_source)).toBe(true);
 });
 test('página: avisa los errores de pegado sin bloquear', async ({ page }) => {
   await abrir(page); await pieza(page); const av = page.locator('#avisoUrl');
