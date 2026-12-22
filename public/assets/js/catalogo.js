@@ -17,10 +17,11 @@ function getDefaultConfig(){
     formatos: ['carrusel','video','reel','estatico','collection','ppl','link','story','imagen']
   };
 }
-/* Lo guardado manda; si falta una de las tres listas, entra la de fábrica. */
+/* Lo guardado manda, sin lo dañado; si falta una de las tres listas, entra la de fábrica. */
 function loadConfig(){
   const base = getDefaultConfig(), st = store.get(LS.config, null);
   if (!st || typeof st !== 'object') return base;
-  for (const k of Object.keys(base)) if (!Array.isArray(st[k])) st[k] = base[k];
+  const t = v => typeof v === 'string' && v, sana = { urls:u => u && t(u.label) && t(u.url), audiencias:a => a && t(a.label) && t(a.value), formatos:t };
+  for (const k of Object.keys(base)) st[k] = Array.isArray(st[k]) ? st[k].filter(sana[k]) : base[k];
   return st;
 }

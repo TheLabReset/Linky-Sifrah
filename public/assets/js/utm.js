@@ -38,9 +38,9 @@ function linkFinal(url, utm){ const x = sinUTM(url); for (const [k,v] of Object.
 
 /* Repetidos: las cuatro partes iguales. La versión siguiente mira todas las piezas que solo se distinguen por el número. */
 const duplicado = utm => state.history.find(h => Object.entries(utm).every(([k,v]) => (h[k] ?? '') === v));
-const sinVersion = h => h.version ? String(h.utm_content).slice(0, -(String(h.version).length + 1)) : h.utm_content;
+const sinVersion = h => h.version ? String(h.utm_content ?? '').slice(0, -(String(h.version).length + 1)) : h.utm_content;
 function versionLibre(e){
   const { utm_source, utm_campaign, utm_content } = armar({ ...e, version:'' }); let max = 1;
-  state.history.forEach(h => { if (h.utm_source === utm_source && h.utm_campaign === utm_campaign && sinVersion(h) === utm_content) max = Math.max(max, parseInt(h.version, 10) || 1); });
+  state.history.forEach(h => { if (h.utm_source === utm_source && h.utm_campaign === utm_campaign && sinVersion(h) === utm_content) max = Math.max(max, /^[1-9]\d?$/.test(h.version) ? Number(h.version) : 1); });
   return max + 1;
 }

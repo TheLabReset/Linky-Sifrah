@@ -7,7 +7,7 @@
 | Los errores van en ámbar | Reset, 22/12/2026 | En rojo se confundían con el rosado de la marca |
 | De cinco temas a oscuro y claro | Alonso, 22/12/2026 | Los dos cumplen AA. Claro sigue claro; los otros cuatro pasan a oscuro |
 | Base visual idéntica en los tres Linky | Alonso, 22/12/2026 | Una corrección se hace una vez. Cada herramienta conserva su repo, su sitio y sus reglas |
-| Lo que se escribe manda sobre la sugerencia | Reset, 22/12/2026 | Tab y Enter dejan el texto como está. Si la sugerencia entrara sola, «car» saldría `carrusel` sin que nadie lo pida |
+| En un campo libre gana lo escrito | Reset, 22/12/2026 | Tab, Enter, el mouse encima o un clic afuera no lo cambian. Una sugerencia entra con clic o con las flechas. Solo Página completa por nombre («bisutería»); una dirección nunca se toca |
 | Una audiencia o plataforma escrita a mano no se guarda en la lista | Reset, 22/12/2026 | Antes también era de un solo uso. Para que quede, se agrega en Listas |
 | Un repetido se puede guardar igual | Reset, 22/12/2026 | Antes se podía. Ahora además ofrece la versión siguiente |
 | «Nueva pieza» deja división, plataforma, mes y año | Alonso, 22/12/2026 | Es lo que se repite entre una pieza y otra |

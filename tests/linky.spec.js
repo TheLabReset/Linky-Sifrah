@@ -61,10 +61,10 @@ test('Tab y Enter dejan lo escrito; una sugerencia solo entra si se elige', asyn
   await expect(page.locator('#avisoAud')).toContainText('«look» va tal cual. «Lookalike (LAL)» ya está en tu lista.');
   await page.click('#avisoAud .link-btn'); await page.click('#avisoFmt .link-btn');
   expect(await page.evaluate(() => [leer().audiencia, leer().formato])).toEqual(['lal', 'carrusel']);
-  await page.fill('#cbFmt-i', ''); await page.locator('#cbFmt-i').pressSequentially('re'); await page.keyboard.press('Enter'); expect(await page.inputValue('#cbFmt-i')).toBe('re');
-  await page.fill('#cbFmt-i', ''); await page.locator('#cbFmt-i').pressSequentially('re'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); expect(await page.inputValue('#cbFmt-i')).toBe('reel');
-  await page.fill('#cbUrl-i', ''); await page.locator('#cbUrl-i').pressSequentially('ofer'); await page.keyboard.press('Enter'); expect(await page.inputValue('#cbUrl-i')).toBe('https://sifrah.com/collections/ofertas-sifrah');
-  await page.keyboard.press('Enter'); await expect(page.locator('#hBody .fl')).toHaveCount(1); // con la lista cerrada, Enter genera
+  const filas = page.locator('#hBody .fl');
+  await page.fill('#cbFmt-i', ''); await page.locator('#cbFmt-i').pressSequentially('re'); await page.keyboard.press('Enter'); expect(await page.inputValue('#cbFmt-i')).toBe('re'); await expect(filas).toHaveCount(1); await expect(page.locator('#cbFmt-l')).toBeHidden(); // Enter genera, como siempre, con lo escrito
+  await page.fill('#cbFmt-i', ''); await page.locator('#cbFmt-i').pressSequentially('re'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); expect(await page.inputValue('#cbFmt-i')).toBe('reel'); await expect(filas).toHaveCount(1);
+  await page.fill('#cbUrl-i', ''); await page.locator('#cbUrl-i').pressSequentially('ofer'); await page.keyboard.press('Enter'); expect(await page.inputValue('#cbUrl-i')).toBe('https://sifrah.com/collections/ofertas-sifrah'); await expect(filas).toHaveCount(1); // por nombre sí completa
 });
 
 test('lo que queda vacío o raro: el link sale igual que siempre y la pantalla avisa', async ({ page }) => {
@@ -220,6 +220,69 @@ test('ppa: avisa que ppl ya está en la lista, sin bloquear ni reemplazar', asyn
   await abrir(page); await pieza(page, { fmt: 'ppa' }); expect(await page.inputValue('#cbFmt-i')).toBe('ppa'); expect(await link(page)).toContain('-lal-ppa-aretes'); await expect(page.locator('#btnGen')).toHaveClass(/listo/);
   await expect(page.locator('#avisoFmt')).toContainText('«ppa» va tal cual. «ppl» ya está en tu lista.'); await page.click('#avisoFmt .link-btn'); expect(await page.inputValue('#cbFmt-i')).toBe('ppl'); await expect(page.locator('#avisoFmt')).toBeEmpty();
   expect(await page.evaluate(() => [getDefaultConfig().formatos.includes('ppa'), unaLetra('reel', 'real'), unaLetra('video', 'videos'), unaLetra('link', 'imagen'), unaLetra('story', 'story-ad')])).toEqual([false, true, true, false, false]);
+});
+
+/* ---------- lo que encontró el verificador independiente ---------- */
+/* Historial y Listas llenos de valores parecidos: el mismo, uno más largo, uno más corto, con mayúsculas. */
+const parecido = o => ({ ...leer('historial')[1], id: 'utm_' + Math.abs(JSON.stringify(o).split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)), ...o });
+const PARECIDOS = { guardado: {
+  [CLAVES.historial]: [...['https://sifrah.com/products/Aro-Luna', 'https://sifrah.com/products/aro-luna-2', 'https://sifrah.com', 'https://sifrah.com/collections/bisuteria?x=1'].map(urlDestino => parecido({ urlDestino })), ...['car', 'video-vertical', 'reel-', 'link'].map(formato => parecido({ formato })), ...['aro', 'aretes-luna', 'aretes-luna-dorada', 'love-boho'].map(tema => parecido({ tema })), ...['clientas-vip', 'lal-2', 'pmax'].map(audiencia => parecido({ audiencia })), ...['pinterest-ads', 'pinterest', 'linkedin'].map(plataforma => parecido({ plataforma }))],
+  [CLAVES.config]: { urls: [...leer('config').urls, { id: 'u', label: 'Aros', url: 'https://sifrah.com/products/aro-largo', isCore: false }], audiencias: [...leer('config').audiencias, { id: 'a', label: 'Clientas', value: 'clientas', isCore: false }], formatos: ['carrusel-grande', ...leer('config').formatos, 'videos'] } } };
+/* campo: [lo tecleado, cómo queda] */
+const TECLEADO = {
+  cbUrl: ['https://sifrah.com/products/aro', 'https://sifrah.com/products/Aro', 'https://sifrah.com/products/aro-luna', 'https://sifrah.com/', 'https://sifrah.com', 'https://SIFRAH.com/collections/Bisuteria', 'https://sifrah.com/collections/', 'sifrah.com', ''].map(t => [t, t]),
+  cbOtra: [['pin', 'pin'], ['Pinterest', 'pinterest'], ['linked in', 'linked-in'], ['--', '-'], ['🔥', '']],
+  cbAud: [['la', 'la'], ['lal', 'lal'], ['Lookalike', 'lookalike'], ['Clientas', 'clientas'], ['clientas v', 'clientas-v'], ['--', '-'], ['¡!', '']],
+  cbFmt: [['car', 'car'], ['Video', 'video'], ['vid', 'vid'], ['reel', 'reel'], ['ppa', 'ppa'], ['--', '-'], ['...', '']],
+  cbTema: [['ar', 'ar'], ['Aretes Luna', 'aretes-luna'], ['aretes', 'aretes'], ['LOVE', 'love'], [' ', '-'], ['🔥', '']] };
+const PARTE = { cbOtra: 'utm_source', cbAud: 'utm_content', cbFmt: 'utm_content', cbTema: 'utm_content' };
+for (const [cb, textos] of Object.entries(TECLEADO)) for (const salida of ['Tab', 'Enter', 'clic afuera', 'mouse encima']) test(`gana lo escrito · ${cb} · ${salida}`, async ({ page }) => {
+  await abrir(page, PARECIDOS); await pieza(page, { plat: 'custom', aud: 'zzaud', fmt: 'zzfmt', tema: 'zztema' }); await escribir(page, 'cbOtra', 'zzotra');
+  const mal = [];
+  for (const [t, queda] of textos) {
+    await page.click(`#${cb}-i`); await page.fill(`#${cb}-i`, ''); if (t) await page.keyboard.type(t); else { await page.keyboard.type('a'); await page.keyboard.press('Backspace'); }
+    if (salida === 'mouse encima') { for (const o of (await page.locator(`#${cb}-l .dd-o`).all()).slice(0, 2)) { const r = await o.boundingBox(); if (r) { await page.mouse.move(r.x + 9, r.y + 9); await page.mouse.move(r.x + 13, r.y + 12); } } await page.keyboard.press('Tab'); }
+    else if (salida === 'clic afuera') await page.click('#tRes'); else await page.keyboard.press(salida);
+    if (await page.locator('#dlgDup').isVisible()) await page.keyboard.press('Escape');
+    const hay = await page.inputValue(`#${cb}-i`), url = await link(page), limpio = queda.replace(/^-+|-+$/g, '');
+    if (hay !== queda) mal.push([t, hay]);
+    if (cb === 'cbUrl') { if (/^https/.test(t) && !url.startsWith(new URL(t).toString() + '?utm_source=zzotra&')) mal.push([t, url]); if (!/^https/.test(t) && url.startsWith('http')) mal.push([t, url]); }
+    else if (queda) { const u = new URL(url).searchParams; const debe = cb === 'cbOtra' ? limpio || null : ['sifrah-may-26-ecom-conv', cb === 'cbAud' ? limpio : 'zzaud', cb === 'cbFmt' ? limpio : 'zzfmt', cb === 'cbTema' ? limpio : 'zztema'].join('-'); if (u.get(PARTE[cb]) !== debe) mal.push([t, url]); }
+    else await expect(page.locator('#btnGen')).toHaveClass(/falta/); // vacío al limpiar: el campo falta, como en la original
+  }
+  expect(mal).toEqual([]);
+});
+
+test('dos pestañas: ningún link guardado se pierde y cada revisión queda en su link', async ({ context }) => {
+  const [a, b] = [await context.newPage(), await context.newPage()]; await abrir(a); await abrir(b, { destino: 'sinRed' });
+  await pieza(a, { tema: 'uno' }); await a.click('#btnGen'); await expect(b.locator('#hBody .fl')).toHaveCount(1);
+  await pieza(b, { tema: 'dos' }); await b.click('#btnGen'); await expect(a.locator('#hBody .fl')).toHaveCount(2);
+  await expect.poll(async () => (await guardado(a, 'historial')).map(h => [h.tema, h.urlStatus.status])).toEqual([['dos', 'unknown'], ['uno', 'ok']]);
+  await a.locator('[data-act=del]').first().click(); await b.fill('#cbTema-i', 'tres'); await b.keyboard.press('Control+Enter'); await expect(b.locator('#hBody .fl')).toHaveCount(3); // llega otra lista con la pregunta abierta
+  await a.click('#cfOk'); await expect(b.locator('#hBody .fl')).toHaveCount(2); await expect.poll(async () => (await guardado(b, 'historial')).map(h => h.tema)).toEqual(['tres', 'uno']);
+});
+
+test('datos dañados no impiden abrir ni trabajar', async ({ browser }) => {
+  const raro = { url: 5, division: {}, plataforma: ['x'], objetivo: 1, audiencia: null, formato: true, tema: 7, mes: 3, ano: 'x', version: {} };
+  for (const [k, v] of [['historial', [null]], ['historial', 5], ['historial', {}], ['historial', [{}, 5, { urlDestino: 5, tema: {}, formato: 3, urlStatus: 4, createdAt: 'x', mes: 9 }]], ['borrador', raro], ['borrador', [1]], ['borrador', 5], ['config', { urls: [null, { url: 5 }], audiencias: 'x', formatos: [null, 3, 'reel'] }], ['config', [1]], ['config', 5]]) {
+    const p = await browser.newPage(), mal = []; p.on('pageerror', e => mal.push(e.message)); await abrir(p, { guardado: { [CLAVES[k]]: v } });
+    await pieza(p); await p.click('#btnGen'); await expect(p.locator('#hBody .lnk').first()).toHaveText(UNA); await bajar(p, '#btnCsv'); await p.click('#btnListas'); await expect(p.locator('#cfgBody')).toBeVisible();
+    expect(mal, `${k}: ${JSON.stringify(v)}`).toEqual([]); await p.close();
+  }
+});
+
+test('el foco se queda donde estaba al generar, revisar, quitar y vaciar', async ({ page }) => {
+  await abrir(page, conHistorial); const foco = () => page.evaluate(() => document.activeElement.dataset.act || document.activeElement.id || document.activeElement.className);
+  await pieza(page); await page.click('#btnGen'); await page.locator('[data-act=copy]').nth(2).focus(); await expect(page.locator('#hBody .est').first()).toHaveText('La página responde'); expect(await foco()).toBe('copy');
+  await page.locator('[data-act=del]').nth(3).click(); await page.click('#cfOk'); await expect(page.locator('#hBody .fl')).toHaveCount(8); expect(await foco()).toBe('del');
+  await page.click('#btnVaciar'); await page.fill('#cfInp', 'BORRAR'); await page.click('#cfOk'); await expect(page.locator('#hBody .fl')).toHaveCount(0); await expect.poll(foco).toBe('vacio-h');
+});
+
+test('un clic en un aviso o en el campo de al lado no se pierde aunque la pantalla cambie', async ({ page }) => {
+  await abrir(page); await pieza(page); await page.fill('#cbFmt-i', 'ppa'); await page.keyboard.press('Escape');
+  const m = await page.locator('#fVer').boundingBox(); await page.mouse.move(m.x + 60, m.y + 20); await page.mouse.down(); await page.waitForTimeout(90); expect((await page.locator('#fVer').boundingBox()).y).toBe(m.y); await page.mouse.up();
+  await expect(page.locator('#avisoFmt')).toContainText('ppl'); expect(await page.evaluate(() => document.activeElement.id)).toBe('fVer');
+  await page.click('#avisoFmt .link-btn'); expect(await page.inputValue('#cbFmt-i')).toBe('ppl');
 });
 
 /* ---------- lo que se publica ---------- */

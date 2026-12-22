@@ -13,6 +13,8 @@ Interfaz nueva sobre la base común de los tres Linky. Ninguna UTM cambia: 860 l
 - Avisa si pegaste dos links seguidos, si la página es la de Linky, o si un formato se parece a uno de la lista (ppa y ppl).
 - Historial con cantidades por división, «Usar de base» y búsqueda sin tildes.
 - Funciona completo con teclado y en celular. Nada se pide a otros sitios.
+- En los campos libres gana lo escrito: Tab, Enter o el mouse no lo cambian por una sugerencia.
+- Dos pestañas abiertas no se pisan el historial, y un dato dañado no impide abrir.
 - Historial, listas y borrador guardados siguen cargando.
 
 ## 0.1.1 · 22 de diciembre de 2026

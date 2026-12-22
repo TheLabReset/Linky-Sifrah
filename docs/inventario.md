@@ -161,7 +161,7 @@ No funcionan con una confirmación abierta (main.js:92). Valen Ctrl o ⌘.
 | Ctrl/⌘ + K | foco en el primer campo vacío (URL, división, plataforma, objetivo, audiencia si se ve, formato, tema, mes, año); si no falta nada, en URL | main.js:110-123 | Igual |
 | Ctrl/⌘ + Shift + C | copia el último link del historial, «URL copiada»; sin historial, «Aún no has generado ninguna UTM» | main.js:126-135 | igual; el aviso sale en el panel Tu link |
 | Escape | cancela la confirmación; si no hay, cierra ayuda y ajustes. ⚠ No cierra el menú de temas | modals.js:133-141 | cierra el diálogo o la lista abierta |
-| Enter en un campo | envía el formulario (nativo) | | igual con la lista cerrada; con la lista abierta, primero acepta lo marcado |
+| Enter en un campo | envía el formulario (nativo) | | igual, con lo escrito; si una opción está marcada con las flechas, primero la acepta |
 
 ## 10. Historial
 

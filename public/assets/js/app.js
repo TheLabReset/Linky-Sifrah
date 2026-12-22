@@ -3,35 +3,28 @@
 "use strict";
 
 /* ============================================================ Estado */
-const arreglo = v => Array.isArray(v) ? v : [];
-const state = { config: loadConfig(), history: arreglo(store.get(LS.history, [])) };
+/* Lo guardado puede venir con cualquier tipo: solo pasan textos y números. */
+const txt = v => typeof v === 'string' || typeof v === 'number' ? String(v) : '';
+const state = { config: loadConfig(), history: leerLista(LS.history) };
 const F = {}; let H, L;
 const LIBRES = { otra:'otra', aud:'audiencia', fmt:'formato', tema:'tema' }; // campo que se limpia al escribir -> su data-f
 const limpiezas = {};
 const label = (lista, id) => lista.find(x => x.id === id)?.label ?? id ?? '';
 
 /* ============================================================ Sugerencias
-   Lo que la persona escribió va siempre primero: Tab o Enter lo dejan como está,
-   y una sugerencia solo entra si se elige con las flechas o el mouse. */
-function conLoEscrito(combo, grupos, propio = () => true){
-  const t = combo ? combo.inp.value.trim() : ''; if (!t || !propio(t)) return grupos;
-  const igual = grupos.flatMap(g => g.items).find(it => it.valor === t), q = norm(t);
-  if (igual) return [{ items:[igual] }, ...grupos.map(g => ({ ...g, items:g.items.filter(it => it.valor !== t) }))];
-  if (!grupos.some(g => g.items.some(it => norm(it.label).includes(q) || it.valor.includes(q)))) return grupos;
-  return [{ label:'Lo que escribiste', items:[{ id:t, label:t, valor:t }] }, ...grupos];
-}
-const usados = (campo, fuera) => [...new Set(state.history.map(h => h[campo]).filter(v => v && enLink(v)))].filter(v => !fuera.includes(v)).slice(0,8).map(v => ({ id:v, label:v, valor:v }));
+   En un campo libre gana lo escrito (lo asegura Combo): acá solo van las listas. */
+const usados = (campo, fuera) => [...new Set(state.history.map(h => h[campo]).filter(v => typeof v === 'string' && enLink(v)))].filter(v => !fuera.includes(v)).slice(0,8).map(v => ({ id:v, label:v, valor:v }));
 const sinHttps = u => u.replace(/^https?:\/\//,'');
 const itemsAud = () => state.config.audiencias.map(a => ({ id:a.value, label:a.label, sub:a.value, valor:a.value }));
 const itemsFmt = () => state.config.formatos.map(f => ({ id:f, label:f, valor:f }));
-const gruposOtra = () => conLoEscrito(F.otra, [{ label:'Usadas antes', items:usados('plataforma', PLATAFORMAS.map(p => p.id)) }]);
-const gruposAud = () => conLoEscrito(F.aud, [{ label:'De la lista', items:itemsAud() }, { label:'Usadas antes', items:usados('audiencia', state.config.audiencias.map(a => a.value)) }]);
-const gruposFmt = () => conLoEscrito(F.fmt, [{ label:'De la lista', items:itemsFmt() }, { label:'Usados antes', items:usados('formato', state.config.formatos) }]);
-const gruposTema = () => conLoEscrito(F.tema, [{ label:'Usados antes', items:usados('tema', []) }]);
+const gruposOtra = () => [{ label:'Usadas antes', items:usados('plataforma', PLATAFORMAS.map(p => p.id)) }];
+const gruposAud = () => [{ label:'De la lista', items:itemsAud() }, { label:'Usadas antes', items:usados('audiencia', state.config.audiencias.map(a => a.value)) }];
+const gruposFmt = () => [{ label:'De la lista', items:itemsFmt() }, { label:'Usados antes', items:usados('formato', state.config.formatos) }];
+const gruposTema = () => [{ label:'Usados antes', items:usados('tema', []) }];
 function gruposPagina(){
   const lista = state.config.urls.map(u => ({ id:u.url, label:u.label, sub:sinHttps(u.url), valor:u.url })), ya = lista.map(i => i.id);
-  const antes = [...new Set(state.history.map(h => h.urlDestino).filter(Boolean))].filter(u => !ya.includes(u)).slice(0,6).map(u => ({ id:u, label:sinHttps(u), valor:u }));
-  return conLoEscrito(F.url, [{ label:'De la lista', items:lista }, { label:'Usadas antes', items:antes }], t => /^https?:\/\//i.test(t));
+  const antes = [...new Set(state.history.map(h => h.urlDestino).filter(u => u && typeof u === 'string'))].filter(u => !ya.includes(u)).slice(0,6).map(u => ({ id:u, label:sinHttps(u), valor:u }));
+  return [{ label:'De la lista', items:lista }, { label:'Usadas antes', items:antes }];
 }
 
 /* ============================================================ Qué hay y qué falta */
@@ -133,7 +126,7 @@ const Borrador = { t:0,
   guardar(){ clearTimeout(this.t); this.t = setTimeout(() => store.set(LS.draft, leer()), 400); },
   borrar(){ clearTimeout(this.t); try{ localStorage.removeItem(LS.draft); }catch{} },
   retomar(){ const d = store.get(LS.draft, null); if (!d || typeof d !== 'object') return;
-    if (!['url','division','plataforma','objetivo','audiencia','formato','tema','version'].some(k => String(d[k] ?? '').trim())) return; // solo mes y año: mejor los de hoy
+    if (!['url','division','plataforma','objetivo','audiencia','formato','tema','version'].some(k => txt(d[k]).trim())) return; // solo mes y año: mejor los de hoy
     cargar(d); const cuando = F.mes.value && F.ano.value ? `, en ${F.mes.label(F.mes.value).toLowerCase()} de ${F.ano.value}` : '';
     ponerAviso('#notaBase', avisoHTML(`Acá está lo que dejaste a medias${cuando}.`)); }
 };
@@ -142,11 +135,11 @@ const cambio = () => { avisos(); vistaPrevia(); Borrador.guardar(); };
 /* Pone en el formulario un borrador o una pieza del historial: los dos usan los mismos nombres. */
 function cargar(d){
   Object.keys(limpiezas).forEach(k => delete limpiezas[k]);
-  const p = String(d.plataforma ?? ''), conocida = PLATAFORMAS.some(x => x.id === p && x.id !== OTRA);
-  setRadio('div', d.division || ''); setRadio('plat', !p ? '' : conocida ? p : OTRA); F.otra.value = conocida ? '' : p; setRadio('obj', d.objetivo || '');
-  F.url.value = d.url || ''; F.aud.value = d.division === 'ecom' ? d.audiencia || '' : ''; F.fmt.value = d.formato || ''; F.tema.value = d.tema || '';
-  if (d.mes) F.mes.value = d.mes; if (d.ano) F.ano.setGroups([{ items:aniosItems(d.ano) }], String(d.ano));
-  $('#fVer').value = d.version || '';
+  const p = txt(d.plataforma), conocida = PLATAFORMAS.some(x => x.id === p && x.id !== OTRA);
+  setRadio('div', txt(d.division)); setRadio('plat', !p ? '' : conocida ? p : OTRA); F.otra.value = conocida ? '' : p; setRadio('obj', txt(d.objetivo));
+  F.url.value = txt(d.url); F.aud.value = d.division === 'ecom' ? txt(d.audiencia) : ''; F.fmt.value = txt(d.formato); F.tema.value = txt(d.tema);
+  if (F.mes.has(txt(d.mes))) F.mes.value = txt(d.mes); if (/^\d{4}$/.test(txt(d.ano))) F.ano.setGroups([{ items:aniosItems(d.ano) }], txt(d.ano));
+  $('#fVer').value = txt(d.version);
 }
 
 /* ============================================================ Generar */
@@ -163,12 +156,13 @@ async function guardar(r){
   const f = r.f, u = r.utm;
   const e = { id:'utm_' + uid(), division:f.division, plataforma:f.plataforma, medium:u.utm_medium, objetivo:f.objetivo, audiencia:f.audiencia, formato:f.formato, tema:f.tema, mes:f.mes, ano:f.ano, version:f.version, urlDestino:f.url,
     ...u, urlCompleta:r.fin, createdAt:new Date().toISOString(), urlStatus:{ status:'checking', message:'Revisando la página…' } };
-  state.history.unshift(e); store.set(LS.history, state.history); Borrador.borrar(); revisando.add(e);
+  state.history.unshift(e); store.set(LS.history, state.history); Borrador.borrar(); revisando.add(e.id);
   if (!H.filtrados().some(([h]) => h === e)){ H.g = '*'; setRadio('hg','*'); $('#hBuscar').value = ''; } // que se vea lo recién hecho
   Panel.hecho(await copiar(Panel.texto(r.fin))); H.pintar(e);
-  const { kind, label:message, code } = await revisarPagina(e.urlCompleta); revisando.delete(e);
+  const { kind, label:message, code } = await revisarPagina(e.urlCompleta); revisando.delete(e.id);
+  const x = state.history.find(y => y.id === e.id); if (!x) return; // otra pestaña pudo cambiar la lista, o quitarla
   const status = kind === 'ok' ? 'ok' : code >= 300 && code < 400 ? 'warning' : kind === 'err' || code === 'TIMEOUT' ? 'error' : 'unknown';
-  e.urlStatus = { status, code, message }; store.set(LS.history, state.history); H.pintar();
+  x.urlStatus = { status, code, message }; store.set(LS.history, state.history); H.pintar();
 }
 /* Deja división, plataforma, mes y año. */
 function nuevaPieza(){
@@ -180,7 +174,7 @@ function nuevaPieza(){
 /* ============================================================ Historial */
 function estadoDe(h){
   const s = h.urlStatus; if (!s || !s.status) return null;
-  if (s.status === 'checking') return { kind:'gris', label: revisando.has(h) ? 'Revisando la página…' : 'No se alcanzó a revisar la página' };
+  if (s.status === 'checking') return { kind:'gris', label: revisando.has(h.id) ? 'Revisando la página…' : 'No se alcanzó a revisar la página' };
   if (s.status === 'ok') return { kind:'ok', label:'La página responde' };
   if (s.status === 'warning') return { kind:'gris', label:'La página lleva a otra' };
   if (s.status === 'error') return s.code === 'TIMEOUT' ? { kind:'gris', label:'La página tardó demasiado' } : { kind:'err', label:`La página da error ${s.code ?? ''}`.trim() };
@@ -239,7 +233,7 @@ async function atajos(e){
 function init(){
   $('#segDiv').innerHTML = opsHTML('div', DIVISIONES, ''); $('#segPlat').innerHTML = opsHTML('plat', PLATAFORMAS, ''); $('#segObj').innerHTML = opsHTML('obj', OBJETIVOS, '');
   const libre = (id, labelledby, placeholder, grupos, mas = {}) => new Combo($(id), { labelledby, placeholder, modo:'libre', mono:true, grupos, onChange:cambio, limpiar:sanitizeLive, ...mas });
-  F.url  = libre('#cbUrl',  'lUrl',  'Elige una o pega la tuya', gruposPagina, { limpiar:undefined });
+  F.url  = libre('#cbUrl',  'lUrl',  'Elige una o pega la tuya', gruposPagina, { limpiar:undefined, autocompleta:t => !/[.\/]/.test(t) });
   F.otra = libre('#cbOtra', 'lOtra', 'pinterest, linkedin…', gruposOtra);
   F.aud  = libre('#cbAud',  'lAud',  'Elige una o escribe la tuya', gruposAud);
   F.fmt  = libre('#cbFmt',  'lFmt',  'carrusel, video, reel…', gruposFmt);
@@ -257,7 +251,7 @@ function init(){
   form.addEventListener('change', e => { if (e.target.name === 'div' && e.target.value !== 'ecom') F.aud.value = ''; if (e.target.name === 'plat' && e.target.value !== OTRA) F.otra.value = ''; if (e.target.type === 'radio') cambio(); });
   $('#fVer').addEventListener('input', cambio);
   form.addEventListener('click', e => { const x = e.target.closest('[data-hace]'); if (x){ HACE[x.dataset.hace](x); cambio(); } });
-  form.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && e.target.tagName === 'INPUT'){ e.preventDefault(); $('#btnGen').click(); } });
+  form.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && e.target.tagName === 'INPUT'){ e.preventDefault(); FLOT.forEach(p => p.open && p.close(false)); $('#btnGen').click(); } });
   form.addEventListener('submit', e => e.preventDefault());
   $('#btnNueva').addEventListener('click', nuevaPieza);
   document.addEventListener('keydown', atajos);
@@ -265,11 +259,12 @@ function init(){
   Panel.init(generar);
   H = new Historial({ datos:()=>state.history, fila:filaDe, grupo:{ items:DIVISIONES, de:h=>h.division },
     texto:h=>[h.utm_campaign, h.utm_content, h.tema, h.urlCompleta, h.formato, h.audiencia, h.objetivo, filaDe(h).titulo, filaDe(h).detalle].join(' '),
-    onBase:usarDeBase, onQuitar(h){ state.history = state.history.filter(y => y !== h); store.set(LS.history, state.history); } });
+    onBase:usarDeBase, onQuitar(h){ state.history = state.history.filter(y => y !== h && !(h.id && y.id === h.id)); store.set(LS.history, state.history); } });
   montarDescargas({ cols:COLS, datos:()=>state.history, archivo:()=>`utm_sifrah_${hoyLima()}`, hoja:'UTMs Sifrah', ancho:(n,i)=>COLS[i][2], onVaciar(){ state.history = []; store.set(LS.history, state.history); H.pintar(); } });
   L = new Listas({ tabs:TABS, textoRestaurar:'Se borran las páginas, audiencias y formatos que agregaste, y vuelven los formatos que quitaste. El historial no se toca.',
     onCambio(){ store.set(LS.config, state.config); avisos(); }, onRestaurar(){ state.config = getDefaultConfig(); },
     onAccion(k, a, it){ C()[k] = C()[k].filter(x => (x.id ?? x) !== it.id); } });
+  alCambiarEnOtraPestana(LS.history, h => { state.history = h; H.pintar(); });
   $('#btnListas').addEventListener('click', () => L.abrir());
   montarPagina({ guardarTema:t => { try{ localStorage.setItem(LS.theme, t); }catch{} } });
   Borrador.retomar(); avisos(); vistaPrevia(); H.pintar();
