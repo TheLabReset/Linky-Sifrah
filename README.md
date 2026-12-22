@@ -16,8 +16,8 @@ Linky-Sifrah es una herramienta web para generar URLs con parámetros UTM consis
 
 - **HTML estático** + **CSS plano** con tokens del sistema Reset
 - **JavaScript vanilla** con ES Modules nativos
-- **Vite** para dev server y build
-- **Netlify** para deploy
+- **Netlify** para deploy: publica `public/` tal cual, sin build
+- SheetJS local en `public/vendor/` para el Excel
 - Sin frameworks, sin TypeScript, sin dependencias en runtime
 
 ---
@@ -25,10 +25,9 @@ Linky-Sifrah es una herramienta web para generar URLs con parámetros UTM consis
 ## Comandos
 
 ```bash
-npm install        # instalar dependencias
-npm run dev        # dev server en http://localhost:3000
-npm run build      # build de producción a /dist
-npm run preview    # preview del build
+npm install        # instalar Playwright (solo para las pruebas)
+npm run dev        # http://localhost:4273 con las cabeceras de netlify.toml
+npm test           # pruebas; CHROMIUM_PATH=/ruta usa un Chromium ya instalado
 ```
 
 ---
@@ -36,39 +35,16 @@ npm run preview    # preview del build
 ## Estructura de carpetas
 
 ```
-.
-├── index.html              UI completa, sin JS inline
-├── linky-logo.png          logo (placeholder, pendiente reemplazo)
-├── package.json
-├── vite.config.js
-├── netlify.toml
-│
-├── css/
-│   ├── variables.css       tokens Reset (color, spacing, tipografía)
-│   ├── themes.css          5 temas: dark, light, ocean, forest, pink
-│   ├── layout.css
-│   ├── cards.css
-│   ├── forms.css
-│   ├── navigation.css
-│   ├── history.css
-│   ├── modals.css
-│   ├── config.css
-│   ├── utilities.css
-│   └── responsive.css
-│
-└── src/
-    ├── main.js             entry point: imports + DOMContentLoaded
-    ├── constants.js        PLATFORM_MAP, OBJ_MAP, DIVISION_MEDIUM_MAP, MONTHS, VERSION_TAG
-    ├── config.js           catálogos editables + persistencia + UI del modal
-    ├── sanitize.js         sanitizeLive, sanitizeForUTM, cleanInputLive, describeChanges
-    ├── utils.js            $, toast, escapeHTML, uid, refreshIcons, showConfirm
-    ├── form.js             populates, listeners, readForm
-    ├── utm.js              buildCampaign, buildContent, buildFinalURL, parseAndCleanURL, generateUTM
-    ├── validation.js       checkURL (con manejo correcto de CORS)
-    ├── history.js          render, stats, copy, delete, empty state
-    ├── export.js           exportCSV, exportExcel
-    ├── theme.js            loadTheme, changeTheme, listeners
-    └── modals.js           open/close help, config, confirm
+public/               lo ÚNICO que se publica
+  index.html
+  assets/css, assets/js   (antes css/ y src/, que se sirvieron con caché de un año)
+  src/main.js         solo redirige a quien tenga la página vieja en caché
+  vendor/             SheetJS
+tests/                pruebas; tests/referencia/ es lo que hacía la herramienta original
+docs/inventario.md    cada función y regla
+docs/cliente/         archivo de bases del cliente (no se publica)
+docs/historico/       prompt, MVP e identidad con que se construyó
+netlify.toml
 ```
 
 ---
@@ -135,11 +111,11 @@ Plataformas, meses y objetivos están cerrados (no editables desde la UI).
 
 5 temas predefinidos (cambiables desde el dropdown del header):
 
-- **Dark** — verde neón sobre negro (default Reset)
+- **Dark** — verde neón sobre negro 
 - **Light** — verde sobre blanco
 - **Ocean** — cyan sobre azul oscuro
 - **Forest** — verde bosque sobre fondo verde oscuro
-- **Pink** — magenta sobre fondo vino
+- **Pink** — magenta sobre fondo vino (por defecto)
 
 El tema seleccionado se persiste en `localStorage.linky_sifrah_theme`.
 
@@ -152,12 +128,13 @@ El tema seleccionado se persiste en `localStorage.linky_sifrah_theme`.
 | `linky_sifrah_config`   | catálogos editables (URLs, audiencias, formatos) |
 | `linky_sifrah_history`  | historial de UTMs generadas                      |
 | `linky_sifrah_theme`    | tema seleccionado                                |
+| `linky_sifrah_draft`    | borrador del formulario                          |
 
 ---
 
 ## Deploy
 
-El proyecto se despliega como sitio estático en Netlify a partir de `dist/`. El `netlify.toml` ya tiene la configuración de cache headers, redirects y procesamiento.
+El proyecto se despliega como sitio estático en Netlify a partir de `public/`. El `netlify.toml` define las cabeceras de seguridad y de caché.
 
 ---
 

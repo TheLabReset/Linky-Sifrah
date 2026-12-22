@@ -19,7 +19,7 @@ import { $, toast } from './utils.js';
 import { cleanInputLive } from './sanitize.js';
 import { DIVISION_MEDIUM_MAP, STORAGE_KEYS } from './constants.js';
 import { getConfig } from './config.js';
-import { generateUTM, copyResult, resetForm } from './utm.js';
+import { generateUTM, copyResult } from './utm.js';
 
 /* ============================================
    Populates
@@ -274,6 +274,30 @@ export function setupFormListeners(onGenerate) {
     if (action === 'reset-form') resetForm();
     else if (action === 'copy-result') copyResult();
   });
+}
+
+/**
+ * Limpia el formulario: todo vacío, mes y año actuales, y los campos
+ * condicionales como corresponde a lo que queda elegido.
+ */
+export function resetForm() {
+  const form = $('utmForm');
+  if (form) form.reset();
+  populateYearSelect();
+  populateMonthDefault();
+
+  // Los `change` ocultan y vacían lo que ya no aplica (personalizados,
+  // audiencia, medium) con las mismas reglas que al elegir a mano.
+  ['urlDestino', 'division', 'plataforma', 'audiencia'].forEach((id) => {
+    const el = $(id);
+    if (el) el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  const result = $('resultContainer');
+  if (result) result.classList.add('hidden');
+
+  // Al final: también cancela el guardado que haya quedado pendiente.
+  clearDraft();
+  toast('Formulario limpio');
 }
 
 /* ============================================

@@ -107,12 +107,19 @@ export function exportCSV() {
    Excel
    ============================================ */
 
-/**
- * Exporta a XLSX usando SheetJS.
- * SheetJS se carga via dynamic import desde el bundle (npm package), no
- * desde CDN, así que funciona offline. Vite hace code-splitting y deja
- * SheetJS en su propio chunk que solo se descarga al hacer click en Excel.
- */
+/** Carga SheetJS (copia local en /vendor) la primera vez que se pide un Excel. */
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = '/vendor/xlsx.full.min.js';
+    s.onload = () => resolve(window.XLSX);
+    s.onerror = () => { s.remove(); reject(new Error('No se pudo cargar SheetJS')); };
+    document.head.appendChild(s);
+  });
+}
+
+/** Exporta a XLSX usando SheetJS. */
 export async function exportExcel() {
   const history = getHistory();
   if (!history.length) {
@@ -122,7 +129,7 @@ export async function exportExcel() {
 
   try {
     toast('Cargando Excel...');
-    const XLSX = await import('xlsx');
+    const XLSX = await loadXLSX();
 
     const rows = history.map(rowFromEntry);
     const ws = XLSX.utils.aoa_to_sheet([ALL_HEADERS, ...rows]);

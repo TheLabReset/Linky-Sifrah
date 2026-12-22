@@ -1,31 +1,15 @@
 {
   "name": "linky-sifrah",
-  "version": "0.1.0-beta",
-  "description": "Generador de UTMs para Sifrah - Reset Agency",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Generador de links con UTM para la pauta de Sifrah. Sitio estático, sin build.",
   "type": "module",
+  "engines": { "node": ">=20" },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "node tests/server.mjs",
+    "test": "playwright test"
   },
   "devDependencies": {
-    "vite": "^5.4.0"
-  },
-  "author": "Reset Agency",
-  "license": "MIT",
-  "keywords": [
-    "utm",
-    "generator",
-    "marketing",
-    "sifrah"
-  ],
-  "config": {
-    "brand": {
-      "name": "Sifrah",
-      "code": "SIFRAH"
-    }
-  },
-  "dependencies": {
-    "xlsx": "^0.18.5"
+    "@playwright/test": "1.56.0"
   }
 }

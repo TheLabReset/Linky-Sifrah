@@ -1,66 +1,52 @@
-# Configuración de Netlify para Generador UTM San Fernando
-
+# Linky Sifrah · sitio estático, sin paso de build. Solo se publica public/.
 [build]
-  # Directorio a publicar (raíz del proyecto)
-  publish = "."
+  publish = "public"
+  command = ""
 
-  # No necesitamos comando de build porque es HTML/CSS/JS estático
-  command = "echo 'No build required - static site'"
-
-# Configuración de headers para optimización
+# Seguridad. El servidor de pruebas (tests/server.mjs) lee estas mismas
+# cabeceras de acá, así que lo que pasa en local es lo que pasa en Netlify.
 [[headers]]
   for = "/*"
   [headers.values]
-    # Seguridad
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     X-XSS-Protection = "1; mode=block"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
-    # Cache para assets estáticos
-    Cache-Control = "public, max-age=31536000, immutable"
+# Página, css y js: se revalidan siempre. No va en "/*" para no chocar con el
+# caché largo de abajo.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
   for = "/*.html"
   [headers.values]
-    # No cachear HTML para tener siempre la última versión
     Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
-  for = "/css/*"
+  for = "/assets/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/assets/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/src/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Fuentes y librería de terceros no cambian: caché largo.
+[[headers]]
+  for = "/assets/fonts/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
-  for = "/js/*"
+  for = "/vendor/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
-
-# Redirects y rewrites
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-  force = false
-
-# Configuración de entorno
-[build.environment]
-  NODE_VERSION = "18"
-
-# Optimizaciones de Netlify
-[build.processing]
-  skip_processing = false
-
-[build.processing.css]
-  bundle = true
-  minify = true
-
-[build.processing.js]
-  bundle = true
-  minify = true
-
-[build.processing.html]
-  pretty_urls = true
-
-[build.processing.images]
-  compress = true

@@ -22,3 +22,7 @@ dist/
 # Environment
 .env
 .env.local
+
+# Pruebas
+test-results/
+playwright-report/

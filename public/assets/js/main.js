@@ -32,6 +32,10 @@ import { renderAllConfigLists, setupConfigUIListeners } from './config-ui.js';
 import { isConfirmOpen, $, toast } from './utils.js';
 import { VERSION_TAG } from './constants.js';
 
+// Hasta 2026-12 la portada se sirvió con caché de un año. Quien llega con ?v=3
+// refresca esa copia vieja, y desde ahí la dirección de siempre abre la nueva.
+if (location.search.includes('v=3')) fetch('/', { cache: 'reload' }).catch(() => {});
+
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Estado: config + historial + tema (no toca DOM aún)
   loadConfig();

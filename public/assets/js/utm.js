@@ -15,7 +15,7 @@
  */
 
 import { sanitizeForUTM } from './sanitize.js';
-import { BRAND_PREFIX, DIVISION_MEDIUM_MAP, STORAGE_KEYS } from './constants.js';
+import { BRAND_PREFIX, DIVISION_MEDIUM_MAP } from './constants.js';
 import { $, toast, refreshIcons, uid } from './utils.js';
 
 const UTM_KEYS_TO_STRIP = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
@@ -202,34 +202,4 @@ export function copyResult(text) {
     }
     toast('URL copiada al portapapeles', 'success');
   }).catch(() => toast('Error al copiar', 'error'));
-}
-
-/**
- * Limpia el formulario, oculta los campos condicionales y el result box.
- * Re-establece el mes default sin depender de form.js (evita ciclo de imports).
- */
-export function resetForm() {
-  const form = $('utmForm');
-  if (form) form.reset();
-
-  ['urlCustom', 'plataformaCustom', 'audienciaCustom', 'audienciaGroup', 'resultContainer']
-    .forEach((id) => {
-      const el = $(id);
-      if (el) el.classList.add('hidden');
-    });
-
-  const medium = $('medium');
-  if (medium) medium.value = '';
-
-  // Restaura el mes default (los selects ya retienen su <option selected>)
-  const mes = $('mes');
-  if (mes) {
-    const codes = ['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'];
-    mes.value = codes[new Date().getMonth()] || '';
-  }
-
-  // Limpia el borrador persistido también (el usuario eligió empezar de cero)
-  try { localStorage.removeItem(STORAGE_KEYS.draft); } catch {}
-
-  toast('Formulario limpio');
 }
