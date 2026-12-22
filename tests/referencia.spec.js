@@ -78,11 +78,13 @@ test('historial guardado: se ve entero, con sus cantidades, filtros y búsqueda'
   expect(await guardado(page, 'historial')).toEqual(h);
 });
 
+// «p. m.» lleva un espacio normal o uno de no separación según la versión de Chrome; en la original también. Solo eso se iguala.
+const hora = o => JSON.parse(JSON.stringify(o).replace(/([ap]\.)[\u00a0\u202f ](?=m\.)/g, '$1 '));
 test('descargas: mismo nombre, columnas y valores que la original; las 7 primeras, las del archivo de bases', async ({ page }) => {
   const ant = leer('descargas'); await abrir(page, { guardado: { [CLAVES.historial]: leer('historial') } });
-  const csv = await bajar(page, '#btnCsv'); expect({ nombre: csv.nombre, texto: csv.buf.toString('utf8') }).toEqual(ant.csv);
+  const csv = await bajar(page, '#btnCsv'); expect(hora({ nombre: csv.nombre, texto: csv.buf.toString('utf8') })).toEqual(hora(ant.csv));
   const x = await bajar(page, '#btnXlsx');
   const hoja = await page.evaluate(b => { const w = XLSX.read(b, { type: 'base64', cellStyles: true }), ws = w.Sheets[w.SheetNames[0]]; return { hojas: w.SheetNames, rango: ws['!ref'], anchos: ws['!cols'].map(c => Math.round(c.width ?? c.wch)), tabla: XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: true }) }; }, x.buf.toString('base64'));
-  expect({ nombre: x.nombre, ...hoja }).toEqual(ant.excel);
+  expect(hora({ nombre: x.nombre, ...hoja })).toEqual(hora(ant.excel));
   expect(hoja.tabla[0].slice(0, 7)).toEqual(['utm_campaign', 'utm_medium', 'utm_source', 'utm_content', 'URL destino', 'URL etiquetada', 'Bitly']);
 });
