@@ -103,9 +103,9 @@ test('repetido: volver, copiar, crear la versión siguiente o guardarla igual', 
   await page.click('#btnGen'); await expect(filas).toHaveCount(1); await page.click('#btnGen'); await expect(d).toContainText('La generaste el 14 may 2026, 10:30.');
   await d.getByText('Volver').click(); await expect(filas).toHaveCount(1);
   await page.click('#btnGen'); await page.click('#dupIgual'); await expect(filas).toHaveCount(2);
-  await page.click('#btnGen'); await expect(page.locator('#dupNueva')).toHaveAttribute('aria-label', 'Es otra: crear la versión 2'); await page.click('#dupNueva'); await expect(filas).toHaveCount(3);
+  await page.click('#btnGen'); await expect(page.locator('#dupNueva')).toHaveAccessibleName('Es otra: crear la versión 2'); await page.click('#dupNueva'); await expect(filas).toHaveCount(3);
   expect((await guardado(page, 'historial'))[0].utm_content).toBe('sifrah-may-26-ecom-conv-lal-carrusel-aretes-luna-2');
-  await page.click('#btnGen'); await expect(page.locator('#dupNueva')).toHaveAttribute('aria-label', 'Es otra: crear la versión 3');
+  await page.click('#btnGen'); await expect(page.locator('#dupNueva')).toHaveAccessibleName('Es otra: crear la versión 3');
 });
 
 test('Nueva pieza deja división, plataforma, mes y año, y no revive el borrador', async ({ page }) => {
