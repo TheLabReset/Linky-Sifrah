@@ -21,5 +21,5 @@ export default defineConfig({
     launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
   },
   projects: [{ name: 'chromium' }],
-  webServer: remoto ? undefined : { command: 'node tests/server.mjs', env: { PORT: String(puerto) }, url: `http://localhost:${puerto}`, reuseExistingServer: false },
+  webServer: remoto ? undefined : { command: 'node tests/server.mjs', env: { PORT: String(puerto) }, url: `http://localhost:${puerto}/`, reuseExistingServer: false },
 });

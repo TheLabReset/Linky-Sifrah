@@ -1,8 +1,6 @@
-// Maneja la página como la usaría una persona: elige en los selectores, escribe o pega
-// en los campos y envía el formulario. Lo usan generar.mjs (contra la herramienta
-// original) y las pruebas (contra la actual).
-//
-// Si la interfaz cambia de ids, se cambia ESTE archivo; los .json de al lado, nunca.
+// Maneja la interfaz ORIGINAL (fba2d62) como la usaría una persona: elige en los selectores,
+// escribe o pega en los campos y envía el formulario. Lo usa generar.mjs para recrear la
+// referencia; la interfaz actual la manejan ../pantalla.mjs y las pruebas.
 import { readFile } from 'node:fs/promises';
 
 export const RELOJ = '2026-05-14T10:30:00-05:00';

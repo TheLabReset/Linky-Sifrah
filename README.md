@@ -1,143 +1,90 @@
-# Linky · Sifrah
+# Linky Sifrah
 
-Generador de UTMs para Sifrah, desarrollado por **Reset Agency** (The Lab).
+Herramienta para armar los links etiquetados (UTM) de la pauta de Sifrah. La persona elige o escribe los campos, el link se arma en vivo, se copia con un clic y queda en un historial descargable.
 
-Versión: `v0.1.0-beta`
+Hecha por The Lab (Reset) sobre el sistema visual SiReset 3.0, con el rosado de la marca (`#FD0197`, el de sifrah.com). La nomenclatura está aprobada y no se toca: ver [docs/nomenclatura.md](docs/nomenclatura.md).
 
----
+**Publicado:** https://linky-sifrah.netlify.app
 
-## Descripción
+## Uso local
 
-Linky-Sifrah es una herramienta web para generar URLs con parámetros UTM consistentes para las campañas de Sifrah en Meta, Google, TikTok y YouTube. Construye `utm_campaign`, `utm_medium`, `utm_source` y `utm_content` siguiendo la convención acordada con el cliente, sanitiza los inputs en vivo, valida URLs y mantiene un historial local con stats por división.
-
----
-
-## Stack
-
-- **HTML estático** + **CSS plano** con tokens del sistema Reset
-- **JavaScript vanilla** con ES Modules nativos
-- **Netlify** para deploy: publica `public/` tal cual, sin build
-- SheetJS local en `public/vendor/` para el Excel
-- Sin frameworks, sin TypeScript, sin dependencias en runtime
-
----
-
-## Comandos
+Es un sitio estático: HTML, CSS y JavaScript sin paso de build.
 
 ```bash
-npm install        # instalar Playwright (solo para las pruebas)
-npm run dev        # http://localhost:4273 con las cabeceras de netlify.toml
-npm test           # pruebas; CHROMIUM_PATH=/ruta usa un Chromium ya instalado
+npm install
+npx playwright install chromium   # solo la primera vez, para las pruebas
+PORT=4273 npm run dev             # http://localhost:4273
+npm test                          # links de referencia, aceptación y accesibilidad AA
 ```
 
----
+Para usar un Chromium ya instalado: `CHROMIUM_PATH=/ruta/al/chromium npm test`.
 
-## Estructura de carpetas
-
-```
-public/               lo ÚNICO que se publica
-  index.html
-  assets/css, assets/js   (antes css/ y src/, que se sirvieron con caché de un año)
-  src/main.js         solo redirige a quien tenga la página vieja en caché
-  vendor/             SheetJS
-tests/                pruebas; tests/referencia/ es lo que hacía la herramienta original
-docs/inventario.md    cada función y regla
-docs/cliente/         archivo de bases del cliente (no se publica)
-docs/historico/       prompt, MVP e identidad con que se construyó
-netlify.toml
-```
-
----
-
-## Reglas de UTM
+## Estructura
 
 ```
-utm_campaign  =  sifrah-{mes3}-{division}
-utm_medium    =  social-media   (branding/retail)
-                 social-ads     (ecom)
-utm_source    =  {plataforma}
-utm_content   =  sifrah-{mes3}-{año2}-{division}-{obj_abrev}-[audiencia]-{formato}-{tema}-[version]
+linky-sifrah/
+├── public/                      ← lo único que se publica
+│   ├── index.html               ← la pantalla y la ayuda
+│   ├── favicon.svg
+│   ├── assets/css/marca.css     ← el color de Sifrah, lo único visual propio
+│   ├── assets/css/              ← base común: linky.css y fonts.css
+│   ├── assets/fonts/            ← Bebas Neue y Montserrat, subconjunto latino
+│   ├── assets/js/
+│   │   ├── catalogo.js          ← divisiones, plataformas, objetivos y listas de fábrica
+│   │   ├── utm.js               ← las reglas de las UTM: limpieza y armado del link
+│   │   ├── app.js               ← formulario, avisos, borrador, historial y listas
+│   │   └── tema.js, nucleo.js, componentes.js  ← base común
+│   ├── src/main.js              ← manda a la página nueva a quien tenga la vieja en caché
+│   └── vendor/                  ← SheetJS, se carga solo al descargar Excel
+├── tests/
+│   ├── referencia.spec.js       ← los links aprobados no cambian
+│   ├── referencia/              ← lo que hacía la herramienta original, y cómo recrearlo
+│   ├── linky.spec.js            ← pruebas de aceptación
+│   ├── accesibilidad.spec.js    ← WCAG 2.2 AA en cada estado, oscuro y claro
+│   ├── pantalla.mjs             ← cómo se maneja la pantalla desde las pruebas
+│   └── visual.mjs, server.mjs   ← base común
+├── docs/
+│   ├── nomenclatura.md          ← la regla de las UTM
+│   ├── decisiones.md            ← qué se decidió, quién y por qué
+│   ├── inventario.md            ← cada función de la original y dónde quedó
+│   ├── cliente/                 ← archivo de bases del cliente. No se publica
+│   └── historico/               ← con qué se construyó la primera versión
+├── scripts/                     ← nucleo.mjs y verificar-despliegue.sh
+└── netlify.toml                 ← publicación, cabeceras de seguridad y caché
 ```
 
-Componentes:
+Los archivos de `js/` son scripts clásicos que se cargan en orden con `defer` y comparten el ámbito global.
 
-| Token            | Valores                                                                          |
-|------------------|----------------------------------------------------------------------------------|
-| `{mes3}`         | `ene, feb, mar, abr, may, jun, jul, ago, set, oct, nov, dic`                     |
-| `{año2}`         | últimos 2 dígitos del año (ej: 2026 → `26`). Solo en `utm_content`.              |
-| `{division}`     | `branding`, `retail`, `ecom`                                                     |
-| `{obj_abrev}`    | `alc` (Alcance), `rpr` (Reproducciones), `traf` (Tráfico), `conv` (Conversiones) |
-| `{audiencia}`    | solo si división = `ecom`. Valores: `lal`, `bbdd`, `advantage`, `intereses`, `rmkt` o custom |
-| `{formato}`      | input libre con autocompletado, sanitizado                                       |
-| `{tema}`         | input libre, sanitizado                                                          |
-| `{version}`      | opcional, número 1–99                                                            |
+## La base común de los tres Linky
 
-### Lógica condicional
+Los archivos de `scripts/nucleo.mjs` son iguales, byte por byte, en Linky BAIC, Linky Sifrah y Linky San Fernando. Lo propio de cada marca vive en `marca.css`, `catalogo.js`, `utm.js`, `app.js` e `index.html`.
 
-| Si...                              | Entonces...                                          |
-|------------------------------------|------------------------------------------------------|
-| División = `branding` o `retail`   | `medium = social-media` (auto-fill, readonly)        |
-| División = `ecom`                  | `medium = social-ads` (auto-fill, readonly)          |
-| División = `ecom`                  | aparece campo Audiencia (required)                   |
-| División ≠ `ecom`                  | el campo Audiencia se oculta y se limpia             |
-| URL = `+ Personalizada`            | aparece input libre debajo                           |
-| Plataforma = `+ Personalizada`     | aparece input libre debajo                           |
-| Audiencia = `+ Personalizada`      | aparece input libre debajo                           |
+Si hay que cambiar la base: cámbiala, corre `node scripts/nucleo.mjs --sellar`, copia esos archivos y `nucleo.sha256` a los otros dos repos, y corre las pruebas de los tres. Una prueba falla si la base cambió sin sellarse.
 
-### Sanitización
+## Cambiar las listas de fábrica
 
-Todo input libre que entra al UTM se procesa con dos funciones:
+Están en `getDefaultConfig()`, en `catalogo.js`. **Ojo:** quien ya abrió la herramienta tiene su copia guardada y no ve el cambio hasta usar «Restaurar valores de fábrica» en Listas, que borra lo que haya agregado. Así funcionó siempre.
 
-- `sanitizeLive(str)`: limpieza en vivo durante el typing. Pasa a minúsculas, quita tildes, ñ, emojis, comillas tipográficas, normaliza guiones largos, deja solo `[a-z0-9\-]`, convierte espacios a guiones, colapsa guiones repetidos. **No** trimea guiones extremos para no interrumpir al usuario.
-- `sanitizeForUTM(str)`: aplica `sanitizeLive` y además trimea guiones de los extremos. Es la función que se usa al construir el UTM final.
+## Dónde se guardan los datos
 
-Inputs con limpieza en vivo: `tema`, `formato`, `plataformaCustom`, `audienciaCustom`, `newAudValue`, `newFormato`.
+Todo queda en el `localStorage` del navegador de cada persona. No hay servidor ni base de datos.
 
----
+| Clave | Qué guarda |
+|---|---|
+| `linky_sifrah_history` | el historial |
+| `linky_sifrah_config` | páginas, audiencias y formatos |
+| `linky_sifrah_draft` | lo que quedó a medias |
+| `linky_sifrah_theme` | `light` o `dark`, como texto |
 
-## Sistema de catálogos editables
+Si alguien borra los datos de su navegador, pierde su historial: conviene descargarlo seguido.
 
-Todo lo siguiente se gestiona desde el modal **Ajustes** y se persiste en `localStorage`:
+## Despliegue
 
-- **URLs precargadas** (7 seeds): home, nuestras tiendas, nueva colección, bisutería, bolsos y carteras, accesorios de cabello, ofertas Sifrah.
-- **Audiencias** (5 seeds): LAL, BBDD, Advantage, Intereses, RMKT.
-- **Formatos sugeridos** (9 seeds): carrusel, video, reel, estatico, collection, ppl, link, story, imagen.
+Netlify publica `public/` en cada push a `main`, sin comando de build. Para revisar un borrador o producción: `scripts/verificar-despliegue.sh <url>`.
 
-Plataformas, meses y objetivos están cerrados (no editables desde la UI).
+Hasta diciembre de 2026 la portada se sirvió con caché de un año. Quien ya entró puede seguir viendo la versión vieja hasta recargar la página. Entrar una vez a https://linky-sifrah.netlify.app/?v=3 lo resuelve para siempre en ese navegador.
 
----
+## Créditos
 
-## Temas disponibles
-
-5 temas predefinidos (cambiables desde el dropdown del header):
-
-- **Dark** — verde neón sobre negro 
-- **Light** — verde sobre blanco
-- **Ocean** — cyan sobre azul oscuro
-- **Forest** — verde bosque sobre fondo verde oscuro
-- **Pink** — magenta sobre fondo vino (por defecto)
-
-El tema seleccionado se persiste en `localStorage.linky_sifrah_theme`.
-
----
-
-## Persistencia (localStorage keys)
-
-| Key                     | Contenido                                        |
-|-------------------------|--------------------------------------------------|
-| `linky_sifrah_config`   | catálogos editables (URLs, audiencias, formatos) |
-| `linky_sifrah_history`  | historial de UTMs generadas                      |
-| `linky_sifrah_theme`    | tema seleccionado                                |
-| `linky_sifrah_draft`    | borrador del formulario                          |
-
----
-
-## Deploy
-
-El proyecto se despliega como sitio estático en Netlify a partir de `public/`. El `netlify.toml` define las cabeceras de seguridad y de caché.
-
----
-
-## Licencia
-
-MIT — Reset Agency
+- Bebas Neue y Montserrat, licencia SIL Open Font License 1.1.
+- SheetJS Community Edition, licencia Apache 2.0 (`public/vendor/LICENSE-sheetjs.txt`).

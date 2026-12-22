@@ -1,205 +1,46 @@
-/**
- * Construcción de UTMs y URL final etiquetada para Sifrah.
- *
- * Reglas:
- *   utm_campaign  =  sifrah-{mes3}-{division}
- *   utm_medium    =  social-media (Branding/Retail) | social-ads (Ecom)
- *   utm_source    =  {plataforma}
- *   utm_content   =  sifrah-{mes3}-{año2}-{division}-{obj}-[aud]-{formato}-{tema}-[v]
- *
- * Bug fixes aplicados:
- *  - Bug 2: URLs con #fragment usan `new URL` + `searchParams.set` para que
- *    los UTMs queden ANTES del fragment (no después).
- *  - Bug 3: utm_* preexistentes en la URL de destino se eliminan vía
- *    `searchParams.delete` antes de pegar los nuevos.
- */
+/* Linky Sifrah · reglas de las UTM
+   Aprobadas por el equipo y el cliente. tests/referencia/links.json las congela:
+   si una prueba de referencia falla, el cambio está mal, no la referencia. */
+"use strict";
 
-import { sanitizeForUTM } from './sanitize.js';
-import { BRAND_PREFIX, DIVISION_MEDIUM_MAP } from './constants.js';
-import { $, toast, refreshIcons, uid } from './utils.js';
+/* Limpieza mientras se escribe: a-z, 0-9 y guion. Conserva los guiones de los extremos para no cortar a quien escribe. */
+function sanitizeLive(str){
+  return String(str ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ñ/g,'n')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{1F600}-\u{1F64F}\u{2600}-\u{27BF}]/gu,'').replace(/[“”‘’]/g,'').replace(/[—–]/g,'-')
+    .replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-').replace(/-{2,}/g,'-');
+}
+/* Al salir del campo no se recorta nada: así lo escrito queda igual que siempre en el historial y las descargas. */
+const sanitizeValue = sanitizeLive;
+/* Lo que entra al link: además, sin guiones en los extremos. «---» queda vacío. */
+const enLink = str => sanitizeLive(str).replace(/^-+|-+$/g,'');
 
-const UTM_KEYS_TO_STRIP = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
-
-/**
- * Parsea una URL, elimina utm_* preexistentes y devuelve sus partes.
- * @param {string} rawUrl
- * @returns {{ ok: true, origin: string, pathname: string, search: string, hash: string, href: string } | { ok: false, error: string }}
- */
-export function parseAndCleanURL(rawUrl) {
-  try {
-    const u = new URL(rawUrl);
-    UTM_KEYS_TO_STRIP.forEach((k) => u.searchParams.delete(k));
-    return {
-      ok: true,
-      origin: u.origin,
-      pathname: u.pathname,
-      search: u.search,
-      hash: u.hash,
-      href: u.toString(),
-    };
-  } catch {
-    return { ok: false, error: 'URL inválida' };
-  }
+const mediumDe = division => DIVISIONES.find(d => d.id === division)?.medium || '';
+/* e: { division, plataforma, objetivo, audiencia, formato, tema, mes, ano, version }, ya completo.
+   La versión va tal cual, también 0 o decimal; un formato, tema o audiencia que queda vacío deja su guion. */
+function armar(e){
+  const c = ['sifrah', e.mes, String(e.ano).slice(-2), e.division, e.objetivo];
+  if (e.division === 'ecom') c.push(enLink(e.audiencia));
+  c.push(enLink(e.formato), enLink(e.tema));
+  if (e.version) c.push(String(e.version));
+  return { utm_source:enLink(e.plataforma), utm_medium:mediumDe(e.division), utm_campaign:`sifrah-${e.mes}-${e.division}`, utm_content:c.join('-') };
 }
 
-/**
- * Construye la URL final etiquetada. Preserva fragment (`#…`) y query
- * existente. Devuelve `null` si la URL base es inválida.
- * @param {string} rawUrl
- * @param {Record<string, string>} params
- * @returns {string | null}
- */
-export function buildFinalURL(rawUrl, params) {
-  const parsed = parseAndCleanURL(rawUrl);
-  if (!parsed.ok) return null;
-
-  const u = new URL(parsed.href);
-  Object.entries(params).forEach(([k, v]) => {
-    if (v) u.searchParams.set(k, v);
-  });
-  return u.toString();
+const UTM_KEYS = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+/* Acepta lo mismo de siempre: cualquier dirección que empiece con http:// o https:// y el navegador entienda. */
+function leerURL(raw){
+  const s = String(raw ?? '').trim(); if (!s) return { ok:false, vacio:true };
+  if (!/^https?:\/\//i.test(s)) return { ok:false, sinHttp:true };
+  try{ return { ok:true, url:new URL(s) }; }catch{ return { ok:false }; }
 }
+/* Quita los UTM que ya traía y pone los nuevos después de los demás parámetros y antes del #. Una parte vacía no se pone. */
+function sinUTM(url){ const x = new URL(url); UTM_KEYS.forEach(k => x.searchParams.delete(k)); return x; }
+function linkFinal(url, utm){ const x = sinUTM(url); for (const [k,v] of Object.entries(utm)) if (v) x.searchParams.set(k,v); return x.toString(); }
 
-/**
- * `sifrah-{mes}-{division}` (sin sanitización: ambos vienen de selects cerrados).
- * @param {string} mes
- * @param {string} division
- */
-export function buildCampaign(mes, division) {
-  if (!mes || !division) return '';
-  return `${BRAND_PREFIX}-${mes}-${division}`;
-}
-
-/**
- * `sifrah-{mes}-{año2}-{division}-{obj}-[aud]-{formato}-{tema}-[v]`.
- * Audiencia solo se incluye si la división es `ecom`. Versión es opcional.
- * @param {{ mes:string, ano:string|number, division:string, objetivo?:string, audiencia?:string, formato?:string, tema?:string, version?:string|number }} fields
- */
-export function buildContent({ mes, ano, division, objetivo, audiencia, formato, tema, version }) {
-  if (!mes || !division || !ano) return '';
-  const ano2 = String(ano).slice(-2);
-  const parts = [`${BRAND_PREFIX}-${mes}-${ano2}-${division}`];
-  if (objetivo) parts.push(objetivo);
-  if (division === 'ecom' && audiencia) parts.push(sanitizeForUTM(audiencia));
-  if (formato) parts.push(sanitizeForUTM(formato));
-  if (tema) parts.push(sanitizeForUTM(tema));
-  if (version) parts.push(String(version));
-  return parts.join('-');
-}
-
-/**
- * @typedef {Object} FormData
- * @property {string} url
- * @property {string} division
- * @property {string} plataforma
- * @property {string} objetivo
- * @property {string} audiencia
- * @property {string} formato
- * @property {string} tema
- * @property {string} mes
- * @property {string} ano
- * @property {string} version
- */
-
-/**
- * @typedef {Object} GenerateError
- * @property {true} error
- * @property {string} message
- */
-
-/**
- * @typedef {Object} GenerateOk
- * @property {false} [error]
- * @property {object} entry
- * @property {string} fullUrl
- */
-
-/**
- * Orquesta la generación: valida campos, sanitiza, construye UTMs y URL final,
- * y devuelve el entry listo para historial. NO escribe en historial ni dispara
- * `checkURL` — eso lo decide el caller (form submit handler en form.js).
- *
- * @param {FormData} f
- * @returns {GenerateOk | GenerateError}
- */
-export function generateUTM(f) {
-  if (!f.url) return { error: true, message: 'Selecciona una URL de destino' };
-  if (!/^https?:\/\//i.test(f.url)) return { error: true, message: 'La URL debe empezar con http:// o https://' };
-
-  const parsed = parseAndCleanURL(f.url);
-  if (!parsed.ok) return { error: true, message: 'URL inválida' };
-
-  if (!f.division)   return { error: true, message: 'Selecciona una división' };
-  if (!f.plataforma) return { error: true, message: 'Selecciona una plataforma' };
-  if (!f.objetivo)   return { error: true, message: 'Selecciona un objetivo' };
-  if (!f.formato)    return { error: true, message: 'Ingresa un formato' };
-  if (!f.tema)       return { error: true, message: 'Ingresa un tema' };
-  if (!f.mes)        return { error: true, message: 'Selecciona un mes' };
-  if (!f.ano)        return { error: true, message: 'Selecciona un año' };
-  if (f.division === 'ecom' && !f.audiencia) {
-    return { error: true, message: 'Audiencia es obligatoria para Ecom' };
-  }
-
-  const medium = DIVISION_MEDIUM_MAP[f.division] || '';
-  const source = sanitizeForUTM(f.plataforma);
-  const campaign = buildCampaign(f.mes, f.division);
-  const content = buildContent(f);
-
-  const fullUrl = buildFinalURL(f.url, {
-    utm_source: source,
-    utm_medium: medium,
-    utm_campaign: campaign,
-    utm_content: content,
-  });
-
-  if (!fullUrl) return { error: true, message: 'URL inválida' };
-
-  const entry = {
-    id: uid('utm'),
-    division: f.division,
-    plataforma: f.plataforma,
-    medium,
-    objetivo: f.objetivo,
-    audiencia: f.audiencia,
-    formato: f.formato,
-    tema: f.tema,
-    mes: f.mes,
-    ano: f.ano,
-    version: f.version,
-    urlDestino: f.url,
-    utm_source: source,
-    utm_medium: medium,
-    utm_campaign: campaign,
-    utm_content: content,
-    urlCompleta: fullUrl,
-    createdAt: new Date().toISOString(),
-    urlStatus: { status: 'checking', message: 'Verificando...' },
-  };
-
-  return { entry, fullUrl };
-}
-
-/**
- * Copia el texto del result box al portapapeles y da feedback visual sobre
- * el botón. Si `text` viene vacío, lee directamente del DOM.
- * @param {string} [text]
- */
-export function copyResult(text) {
-  const value = text ?? ($('resultText') && $('resultText').textContent) ?? '';
-  if (!value) return;
-
-  navigator.clipboard.writeText(value).then(() => {
-    const btn = $('copyBtn');
-    if (btn) {
-      btn.classList.add('copied');
-      btn.innerHTML = '<i data-lucide="check" class="icon"></i> Copiado';
-      refreshIcons();
-      setTimeout(() => {
-        btn.classList.remove('copied');
-        btn.innerHTML = '<i data-lucide="clipboard-copy" class="icon"></i> Copiar';
-        refreshIcons();
-      }, 2000);
-    }
-    toast('URL copiada al portapapeles', 'success');
-  }).catch(() => toast('Error al copiar', 'error'));
+/* Repetidos: las cuatro partes iguales. La versión siguiente mira todas las piezas que solo se distinguen por el número. */
+const duplicado = utm => state.history.find(h => Object.entries(utm).every(([k,v]) => (h[k] ?? '') === v));
+const sinVersion = h => h.version ? String(h.utm_content).slice(0, -(String(h.version).length + 1)) : h.utm_content;
+function versionLibre(e){
+  const { utm_source, utm_campaign, utm_content } = armar({ ...e, version:'' }); let max = 1;
+  state.history.forEach(h => { if (h.utm_source === utm_source && h.utm_campaign === utm_campaign && sinVersion(h) === utm_content) max = Math.max(max, parseInt(h.version, 10) || 1); });
+  return max + 1;
 }

@@ -1,0 +1,6 @@
+/* Sifrah. #FD0197 es el rosado de sifrah.com.
+   En oscuro llega solo a 3:1 en título y bordes; el texto chico usa una versión más clara.
+   En claro es al revés: título, bordes y texto usan una más oscura. Encima del rosado va negro.
+   Los errores van en ámbar para que no se confundan con el rosado de la marca. */
+:root{ --mod:#FD0197; --mod-tinta:#000000; --mod-titulo:#FD0197; --mod-borde:#FD0197; --mod-texto:#FF4DB3; --bloquea:#FFC24B }
+:root[data-theme="light"]{ --mod-titulo:#C40074; --mod-borde:#C40074; --mod-texto:#C40074; --bloquea:#7A4F00 }
